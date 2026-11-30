@@ -226,5 +226,13 @@ html = R(html, "scoreInit();netInit();showTitle();", "if(!DEVOK())document.body.
 html = R(html, "</style>", "body.nodev [data-go=dev]{display:none}\n</style>")
 # ---- v3.17: per-player profiles on shared devices ----
 html = R(html, '</div><div class="menu"><button class="btn pri" data-go="select">', "</div>'+meChip()+'<div class=\"menu\"><button class=\"btn pri\" data-go=\"select\">")
+# ---- v3.18: training room for new players ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'train.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+html = R(html, "netInit();showTitle();", "netInit();trainInit();showTitle();")
+html = R(html, " tutUpd()}", " tutUpd();trTick(dt)}")
+html = R(html, "if(P.dead||P.inv>0||DEV.god)return false;", "if(P.dead||P.inv>0||DEV.god||(room&&room.train))return false;")
+html = R(html, "function showTitle(){cdxOn=false;", "function showTitle(){cdxOn=false;trHide();")
+html = R(html, "<div class=\"row\"><button class=\"btn pri\" data-go=\"title\">กลับ</button></div></div>');\n onKey=c=>{if(c=='Escape'||c=='Enter'){showTitle();return true}}}\nGO.how=showHow;", "<div class=\"row\"><button class=\"btn\" data-go=\"train\">เข้าห้องฝึก</button><button class=\"btn pri\" data-go=\"title\">กลับ</button></div></div>');\n onKey=c=>{if(c=='Escape'||c=='Enter'){showTitle();return true}}}\nGO.how=showHow;")
+html = R(html, "</style>", open(os.path.join(S, 'train.css'), encoding='utf-8').read() + "</style>")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))

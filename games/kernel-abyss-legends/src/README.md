@@ -21,6 +21,7 @@ python3 src/build.py side-scroller.html index.html
 | `mouse.js` | หันตามเมาส์ |
 | `dev.js` | โหมดนักพัฒนา (F2 หรือ `#dev`) |
 | `score.js` | ลงชื่อ คะแนนสอบ ตารางคะแนน |
+| `train.js`, `train.css` | ห้องฝึกสำหรับผู้เล่นใหม่ |
 | `net.js` | เล่นออนไลน์ 2 คน |
 | `sb.js` | ต่อ Supabase เมื่อเปิดนอก claude.ai |
 | `ui_css.txt`, `ui_js.txt`, `ui2.css`, `coop.css` | หน้าตา UI |
