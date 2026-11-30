@@ -290,6 +290,7 @@ body.aim #cv{cursor:none}
 #coop{position:absolute;left:calc(var(--u)*5);bottom:calc(var(--u)*6);width:calc(var(--u)*82);padding:calc(var(--u)*1.5) calc(var(--u)*3);background:rgba(5,9,20,.75);border:calc(var(--u)*.8) solid #33407f;font-size:calc(var(--fs)*.85);color:var(--ink)}
 #coop small{display:block;color:var(--mut);font-size:.8em}#coop b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#coop i{display:block;height:calc(var(--u)*2.5);background:#000;margin-top:calc(var(--u)*1)}#coop u{display:block;height:100%;background:#6dff9a}
 body.touch #coop{bottom:auto;top:calc(var(--u)*48)}
+.scn b i{font-size:.45em;color:var(--mut);font-style:normal}
 </style>
 <div id="wrap">
 <canvas id="cv" width="480" height="270"></canvas>
@@ -2007,25 +2008,22 @@ function scStatusTxt(){
  return '<span class="no">● ออฟไลน์: คะแนนเก็บไว้ในเครื่องนี้เท่านั้น (เข้าสู่ระบบ claude.ai เพื่อขึ้นตารางรวม)</span>'}
 
 /* ---------- score ---------- */
-function calcScore(win){
- const rooms=run.idx+(win?1:0),parts=[['กำจัดไวรัส',run.kills,10],['ห้องที่ผ่าน',rooms,150],['บอสที่โค่น',run.bosses,600],['ตอบควิซถูก',run.right,100]];
- let s=parts.reduce((a,p)=>a+p[1]*p[2],0),bonus=0;if(win)bonus=3000+Math.max(0,Math.round((1800-run.time)*2));
- return{score:s+bonus,parts,bonus,rooms}}
+function calcScore(){const right=run.right|0,wrong=run.wrong|0;return{score:right,right,wrong,total:right+wrong}}
 function scoreHtml(){
  const r=SC.last;if(!r)return '';
- return '<div class="scb"><div class="scl"><small>ผู้เล่น</small><b>'+escH(r.name)+'</b>'+(r.cls?'<small>'+escH(r.cls)+'</small>':'')+(r.coop?'<small>เล่นคู่กับ '+escH(r.coop)+'</small>':'')+'</div><div class="scn"><small>คะแนน</small><b>'+r.score.toLocaleString('en-US')+'</b>'+(r.best?'<em>สถิติใหม่!</em>':'')+'</div><div class="scp">'+r.parts.map(p=>'<span>'+p[0]+' '+p[1]+' × '+p[2]+'</span>').join('')+(r.bonus?'<span>โบนัสกู้ระบบสำเร็จ +'+r.bonus+'</span>':'')+'</div><div class="scs" id="scs">'+(SC.st=='on'?'กำลังบันทึกคะแนน...':scStatusTxt())+'</div></div>'}
+ return '<div class="scb"><div class="scl"><small>ผู้เล่น</small><b>'+escH(r.name)+'</b>'+(r.cls?'<small>'+escH(r.cls)+'</small>':'')+(r.coop?'<small>เล่นคู่กับ '+escH(r.coop)+'</small>':'')+'</div><div class="scn"><small>คะแนนสอบ</small><b>'+r.score+'<i>/10</i></b>'+(r.best?'<em>สถิติใหม่!</em>':'')+'</div><div class="scp"><span>ตอบถูก '+r.right+' ข้อ</span><span>ตอบผิด '+r.wrong+' ข้อ</span><span>ตอบไปแล้ว '+r.total+' จาก 10 ข้อ (1 ข้อหลังโค่นบอสแต่ละตัว)</span></div><div class="scs" id="scs">'+(SC.st=='on'?'กำลังบันทึกคะแนน...':scStatusTxt())+'</div></div>'}
 function scoreSubmit(win){
- const c=calcScore(win),rec={name:SC.name||'ไม่ระบุชื่อ',cls:SC.cls||'',score:c.score,hero:CH[P.ci].n,rooms:c.rooms,kills:run.kills,bosses:run.bosses,right:run.right,wrong:run.wrong,time:Math.round(run.time),win:win?1:0,coop:(typeof NET!='undefined'&&NET.on&&NET.pname)?NET.pname:'',at:Date.now()};
+ const c=calcScore(),rec={name:SC.name||'ไม่ระบุชื่อ',cls:SC.cls||'',score:c.score,right:c.right,wrong:c.wrong,total:c.total,coop:(typeof NET!='undefined'&&NET.on&&NET.pname)?NET.pname:'',at:Date.now()};
  const prevBest=SC.local.filter(r=>r.name==rec.name&&r.cls==rec.cls).reduce((a,r)=>Math.max(a,r.score),0);
  SC.local.push(rec);scPut();
- SC.last=Object.assign({},rec,{parts:c.parts,bonus:c.bonus,best:c.score>prevBest&&c.score>0});
+ SC.last=Object.assign({},rec,{best:c.score>prevBest&&c.score>0});
  if(SC.st=='on')SC.q=SC.q.then(()=>scSave(rec)).then(()=>scMsg('<span class="ok">✔ บันทึกคะแนนลงฐานข้อมูลแล้ว</span>'),e=>{if(e&&(e.code=='not_granted'||e.code=='permission_denied'||e.code=='not_permitted')){SC.st='ro';scMsg(scStatusTxt())}else scMsg('<span class="no">บันทึกออนไลน์ไม่สำเร็จ ('+escH(e&&e.code||'error')+') คะแนนยังอยู่ในเครื่องนี้</span>')})}
 function scMsg(h){const e=document.getElementById('scs');if(e)e.innerHTML=h}
 async function scSave(rec){
  const db=SC.db,ref=db.doc('scores/'+SC.uid);
  await db.collection('scores/'+SC.uid+'/runs').add(rec);
- const snap=await ref.get(),d=snap.exists?(snap.data()||{}):{},pl=Object.assign({},d.players||{}),k=pkey(rec.name,rec.cls),o=pl[k]||{name:rec.name,cls:rec.cls,best:0,runs:0,wins:0};
- pl[k]={name:rec.name,cls:rec.cls,best:Math.max(o.best||0,rec.score),runs:(o.runs||0)+1,wins:(o.wins||0)+rec.win,last:rec.score,hero:rec.hero,at:rec.at};
+ const snap=await ref.get(),d=snap.exists?(snap.data()||{}):{},pl=Object.assign({},d.players||{}),k=pkey(rec.name,rec.cls),o=pl[k]||{name:rec.name,cls:rec.cls,best:0,runs:0,right:0,answered:0};
+ pl[k]={name:rec.name,cls:rec.cls,best:Math.max(o.best||0,rec.score),runs:(o.runs||0)+1,right:(o.right||0)+rec.right,answered:(o.answered||0)+rec.total,last:rec.score,at:rec.at};
  await ref.set({players:pl,at:rec.at})}
 
 /* ---------- name prompt (every new run) ---------- */
@@ -2057,26 +2055,27 @@ GO.board=showBoard;
 GO.sbTab=t=>{sbTab=t;showBoard()};
 const fmtT=t=>{try{const d=new Date(t);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 function sbTable(rows,cols){
- if(!rows.length)return '<p>ยังไม่มีคะแนน ลองเล่นสักรอบ!</p>';
+ if(!rows.length)return '<p>ยังไม่มีคะแนนสอบ เล่นจนโค่นบอสแล้วตอบควิซเพื่อเก็บคะแนน</p>';
  return '<table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr'+(r.name==SC.name&&(r.cls||'')==SC.cls?' class="me"':'')+'>'+cols.map(c=>'<td>'+c[1](r,i)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 async function sbLoad(){
  const w=$('sbw');if(!w)return;
  if(sbTab=='me'){
-  const best={};for(const r of SC.local){const k=r.name+'|'+(r.cls||'');const o=best[k]||(best[k]={name:r.name,cls:r.cls||'',best:0,runs:0,wins:0,at:0});o.best=Math.max(o.best,r.score);o.runs++;o.wins+=r.win?1:0;o.at=Math.max(o.at,r.at)}
-  sbRows=Object.values(best).sort((a,b)=>b.best-a.best);w.innerHTML=sbTable(sbRows,SB_COLS);sbCsvBtn();return}
+  const best={};for(const r of SC.local){if(r.total==null)continue;const k=r.name+'|'+(r.cls||'');const o=best[k]||(best[k]={name:r.name,cls:r.cls||'',best:0,runs:0,right:0,answered:0,last:0,at:0});o.best=Math.max(o.best,r.score);o.runs++;o.right+=r.right;o.answered+=r.total;if(r.at>=o.at){o.at=r.at;o.last=r.score}}
+  sbRows=Object.values(best).sort((a,b)=>b.best-a.best||(b.right/(b.answered||1))-(a.right/(a.answered||1)));w.innerHTML=sbTable(sbRows,SB_COLS);sbCsvBtn();return}
  if(SC.st!='on'&&SC.st!='ro'){w.innerHTML='<p>ตารางรวมทั้งห้องต้องเปิดเกมผ่านลิงก์ claude.ai และเข้าสู่ระบบ ตอนนี้ดูคะแนนได้ที่แท็บ "ในเครื่องนี้"</p>';return}
  let timer=setTimeout(()=>{const x=$('sbw');if(x&&/กำลังโหลด/.test(x.textContent))x.innerHTML='<p>ยังติดต่อฐานข้อมูลไม่ได้ ลองใหม่อีกครั้งภายหลัง</p>'},10000);
  try{
   const snap=await SC.db.collection('scores').get();clearTimeout(timer);
-  const rows=[];for(const d of snap.docs){const dd=d.data()||{},pl=dd.players||{};for(const k in pl){const p=pl[k];if(!p||typeof p.best!='number')continue;rows.push({name:cleanTxt(p.name,40)||'?',cls:cleanTxt(p.cls,24),best:p.best|0,runs:p.runs|0,wins:p.wins|0,last:p.last|0,hero:cleanTxt(p.hero,20),at:+p.at||0})}}
-  sbRows=rows.sort((a,b)=>b.best-a.best||a.at-b.at);
+  const rows=[];for(const d of snap.docs){const dd=d.data()||{},pl=dd.players||{};for(const k in pl){const p=pl[k];if(!p||typeof p.best!='number')continue;rows.push({name:cleanTxt(p.name,40)||'?',cls:cleanTxt(p.cls,24),best:p.best|0,runs:p.runs|0,right:p.right|0,answered:p.answered|0,last:p.last|0,at:+p.at||0})}}
+  sbRows=rows.sort((a,b)=>b.best-a.best||(b.right/(b.answered||1))-(a.right/(a.answered||1))||a.at-b.at);
   const x=$('sbw');if(x&&sbTab=='all'){x.innerHTML=sbTable(sbRows,SB_COLS);sbCsvBtn()}}
  catch(e){clearTimeout(timer);const x=$('sbw');if(x)x.innerHTML='<p>โหลดตารางคะแนนไม่สำเร็จ ('+escH(e&&e.code||'error')+')</p>'}}
-const SB_COLS=[['#',(r,i)=>i<3?['🥇','🥈','🥉'][i]:i+1],['ชื่อ',r=>escH(r.name)],['ชั้น/เลขที่',r=>escH(r.cls||'-')],['คะแนนสูงสุด',r=>'<b>'+r.best.toLocaleString('en-US')+'</b>'],['เล่น',r=>r.runs+' รอบ'],['ชนะ',r=>r.wins],['ล่าสุด',r=>fmtT(r.at)]];
+const pct=r=>r.answered?Math.round(r.right/r.answered*100)+'%':'-';
+const SB_COLS=[['#',(r,i)=>i<3?['🥇','🥈','🥉'][i]:i+1],['ชื่อ',r=>escH(r.name)],['ชั้น/เลขที่',r=>escH(r.cls||'-')],['คะแนนสูงสุด',r=>'<b>'+r.best+'</b> /10'],['ครั้งล่าสุด',r=>r.last+' /10'],['ถูกรวม',r=>r.right+'/'+r.answered+' ('+pct(r)+')'],['เล่น',r=>r.runs+' รอบ'],['ล่าสุด',r=>fmtT(r.at)]];
 function sbCsvBtn(){const b=$('sbcsv');if(b)b.hidden=!(SC.dl&&sbRows.length)}
 GO.sbCsv=async()=>{
  if(!SC.dl)return;const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
- const csv='﻿'+['อันดับ,ชื่อ,ชั้น/เลขที่,คะแนนสูงสุด,จำนวนรอบ,ชนะ,เล่นล่าสุด'].concat(sbRows.map((r,i)=>[i+1,q(r.name),q(r.cls),r.best,r.runs,r.wins,q(fmtT(r.at))].join(','))).join('\r\n');
+  const csv='\ufeff'+['อันดับ,ชื่อ,ชั้น/เลขที่,คะแนนสูงสุด (เต็ม 10),คะแนนครั้งล่าสุด,ตอบถูกรวม,ตอบรวม,ร้อยละถูก,จำนวนรอบ,เล่นล่าสุด'].concat(sbRows.map((r,i)=>[i+1,q(r.name),q(r.cls),r.best,r.last,r.right,r.answered,pct(r),r.runs,q(fmtT(r.at))].join(','))).join('\r\n');
  try{await SC.dl.save({filename:'kernel-abyss-scores.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){toast('ดาวน์โหลดไม่สำเร็จ','')}};
 
 /* ================= online co-op (2 players) ================= */
