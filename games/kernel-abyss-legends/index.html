@@ -291,6 +291,57 @@ body.aim #cv{cursor:none}
 #coop small{display:block;color:var(--mut);font-size:.8em}#coop b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#coop i{display:block;height:calc(var(--u)*2.5);background:#000;margin-top:calc(var(--u)*1)}#coop u{display:block;height:100%;background:#6dff9a}
 body.touch #coop{bottom:auto;top:calc(var(--u)*48)}
 .scn b i{font-size:.45em;color:var(--mut);font-style:normal}
+/* ===== v3.15 modern clean UI: glass panels, flat buttons, larger text ===== */
+#wrap{--fs:max(14px,calc(var(--u)*6.2));--line:rgba(53,224,255,.28);--glass:linear-gradient(180deg,rgba(16,23,48,.95),rgba(8,12,27,.95));--r:calc(var(--u)*2.2)}
+.scr{background:rgba(3,5,14,.68);backdrop-filter:blur(3px)}
+.scr.clear{background:linear-gradient(90deg,rgba(3,5,14,0) 35%,rgba(3,5,14,.62));backdrop-filter:none}
+.pn,.rcard,.cc,#tip{border:1px solid var(--line);border-image:none;border-radius:var(--r);background:var(--glass);filter:none;box-shadow:0 calc(var(--u)*6) calc(var(--u)*24) rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);image-rendering:auto}
+.pn{padding:calc(var(--u)*9) calc(var(--u)*11);position:relative}
+.pn::before{content:'';position:absolute;left:calc(var(--u)*11);right:calc(var(--u)*11);top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.75;border-radius:2px}
+.pn h3{font-size:calc(var(--fs)*1.5);margin-bottom:calc(var(--u)*4)}
+.pn p{line-height:1.65;color:#d6e0f7}
+.pn small.k,small.k{font-size:max(10px,calc(var(--u)*4.6));opacity:.9}
+.btn{border:1px solid rgba(130,160,240,.38);border-image:none;border-radius:calc(var(--u)*1.8);background:rgba(26,36,74,.88);filter:none;box-shadow:0 calc(var(--u)*1.2) 0 rgba(0,0,0,.35);image-rendering:auto;font:700 var(--fs) var(--tx);color:#eef4ff;text-shadow:none;padding:calc(var(--u)*3) calc(var(--u)*8);min-height:max(36px,calc(var(--u)*13));cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:rgba(38,54,108,.96);border-color:var(--ac);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.btn.pri{background:linear-gradient(180deg,#ffd75e,#f4b62a);border-color:#ffe28a;color:#1a1200}
+.btn.pri:hover{background:linear-gradient(180deg,#ffe07a,#f7c140)}
+.btn.pri em{color:#5a3b00}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3);min-width:calc(var(--u)*150)}
+.menu .btn{text-align:center;justify-content:center}
+.menu .btn:nth-child(-n+3){grid-column:1/-1;text-align:left;padding-left:calc(var(--u)*7)}
+.menu .btn:nth-child(1){font-size:calc(var(--fs)*1.15);min-height:max(44px,calc(var(--u)*17))}
+.menu .btn:nth-child(n+4){font-size:calc(var(--fs)*.86);padding:calc(var(--u)*2.2) calc(var(--u)*3);background:rgba(14,20,44,.82)}
+.menu .btn:nth-child(n+4) em{float:none;margin-left:.4em}
+.rcard:hover,.cc:hover{border-color:var(--ac)}
+#tip{padding:calc(var(--u)*3) calc(var(--u)*8);font-size:var(--fs)}
+#toast{font-size:calc(var(--u)*10)}
+#toast small{font-size:max(13px,calc(var(--u)*6.4))}
+/* subtitles & cutscene text: bigger for classroom screens */
+#csub{left:8%;right:8%;bottom:calc(var(--u)*30)}
+#csub b{font:700 max(18px,calc(var(--u)*8.6)) var(--tx);line-height:1.5;padding:calc(var(--u)*3) calc(var(--u)*9);background:rgba(4,7,18,.82);border:1px solid rgba(255,255,255,.08);border-radius:calc(var(--u)*2.5);text-shadow:0 1px 0 #000}
+#csub small{font:600 max(14px,calc(var(--u)*6.4)) var(--tx);margin-top:calc(var(--u)*2.5);color:#a9e4ff;letter-spacing:.02em}
+#cst p{font-size:max(15px,calc(var(--u)*7));line-height:1.5}
+#cst p.warn{font-size:max(14px,calc(var(--u)*6.4))}
+#cst p.go{font-size:max(11px,calc(var(--u)*5.4))}
+#cst.boss h3,#cine .ct h3{font-size:max(17px,calc(var(--u)*9.5))}
+#cst small,#cine .ct small{font-size:max(10px,calc(var(--u)*5.4))}
+#cine .ct p{font-size:max(15px,calc(var(--u)*6.8))}
+#cst.boss{border-radius:var(--r);padding:calc(var(--u)*7) calc(var(--u)*12)}
+/* lists and forms */
+.nmp input,.lbj input{border:1px solid rgba(130,160,240,.45);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*3) calc(var(--u)*4)}
+.scb,.lbp,.sbw{border:1px solid var(--line);border-radius:var(--r)}
+.sbw table{font-size:.9em}
+.rk{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:50%;font-weight:700;background:#1a2550;color:#cdd8f5}
+.rk.r1{background:#f5c542;color:#2a1d00}.rk.r2{background:#c9d3e6;color:#1a2033}.rk.r3{background:#d08a4c;color:#2a1300}
+@media (prefers-reduced-motion:reduce){.btn,.scr{transition:none;animation:none}}
+#csub{bottom:calc(var(--u)*12);left:5%;right:5%}
+#csub b{text-wrap:balance;max-width:100%}
+#csub small{text-wrap:balance}
+#cs .csk{font:600 max(12px,calc(var(--u)*5)) var(--tx);color:#b8c4e6;opacity:.85}
+#cs .csk{top:calc(var(--u)*5);bottom:auto;right:calc(var(--u)*6)}
 </style>
 <div id="wrap">
 <canvas id="cv" width="480" height="270"></canvas>
@@ -2071,7 +2122,7 @@ async function sbLoad(){
   const x=$('sbw');if(x&&sbTab=='all'){x.innerHTML=sbTable(sbRows,SB_COLS);sbCsvBtn()}}
  catch(e){clearTimeout(timer);const x=$('sbw');if(x)x.innerHTML='<p>โหลดตารางคะแนนไม่สำเร็จ ('+escH(e&&e.code||'error')+')</p>'}}
 const pct=r=>r.answered?Math.round(r.right/r.answered*100)+'%':'-';
-const SB_COLS=[['#',(r,i)=>i<3?['🥇','🥈','🥉'][i]:i+1],['ชื่อ',r=>escH(r.name)],['ชั้น/เลขที่',r=>escH(r.cls||'-')],['คะแนนสูงสุด',r=>'<b>'+r.best+'</b> /10'],['ครั้งล่าสุด',r=>r.last+' /10'],['ถูกรวม',r=>r.right+'/'+r.answered+' ('+pct(r)+')'],['เล่น',r=>r.runs+' รอบ'],['ล่าสุด',r=>fmtT(r.at)]];
+const SB_COLS=[['#',(r,i)=>'<span class="rk r'+(i+1)+'">'+(i+1)+'</span>'],['ชื่อ',r=>escH(r.name)],['ชั้น/เลขที่',r=>escH(r.cls||'-')],['คะแนนสูงสุด',r=>'<b>'+r.best+'</b> /10'],['ครั้งล่าสุด',r=>r.last+' /10'],['ถูกรวม',r=>r.right+'/'+r.answered+' ('+pct(r)+')'],['เล่น',r=>r.runs+' รอบ'],['ล่าสุด',r=>fmtT(r.at)]];
 function sbCsvBtn(){const b=$('sbcsv');if(b)b.hidden=!(SC.dl&&sbRows.length)}
 GO.sbCsv=async()=>{
  if(!SC.dl)return;const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
