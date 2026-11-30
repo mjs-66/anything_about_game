@@ -360,6 +360,23 @@ body.touch #coop{bottom:auto;top:calc(var(--u)*48)}
 .nmr{margin-top:calc(var(--u)*4)}.nmr small{display:block;color:var(--mut);font-size:.8em;margin-bottom:calc(var(--u)*1.5)}.nmr>div{display:flex;flex-wrap:wrap;gap:calc(var(--u)*2)}
 .nmr .btn{font-size:.85em;padding:calc(var(--u)*1.3) calc(var(--u)*4);min-height:0}.nmr .btn i{font-style:normal;color:var(--mut);font-size:.85em}.nmr .btn.on{border-color:var(--ac);background:rgba(30,70,110,.9)}
 .scr.title{gap:calc(var(--u)*6)}
+/* ---- title v3: logo top-right above the hero, wide balanced left column ---- */
+.scr.title{justify-content:center;gap:calc(var(--u)*5);padding:0 calc(var(--u)*18);background:linear-gradient(90deg,rgba(3,5,14,.9) 0%,rgba(3,5,14,.72) 38%,rgba(3,5,14,.15) 55%,rgba(3,5,14,0) 70%),radial-gradient(ellipse at 76% 60%,transparent 35%,rgba(0,0,0,.45))}
+.scr.title .logo{position:absolute;left:52%;right:0;top:calc(var(--u)*7);text-align:center;pointer-events:auto}
+.scr.title .logo small{font-size:calc(var(--u)*4.6);margin-bottom:calc(var(--u)*3)}
+.scr.title .logo h1{font-size:calc(var(--u)*25)}
+.scr.title .logo h2{font-size:calc(var(--u)*10);margin-top:calc(var(--u)*4);letter-spacing:.4em}
+.scr.title .logo .tagl{margin:calc(var(--u)*4) auto 0;max-width:none;font-size:calc(var(--fs)*.92);text-shadow:0 1px 0 #000,0 0 calc(var(--u)*4) #000}
+.scr.title .mechip,.scr.title .menu{width:calc(var(--u)*192)}
+.scr.title .mechip{padding:calc(var(--u)*3.5) calc(var(--u)*5)}
+.scr.title .mechip b{font-size:1.2em}
+.scr.title .menu{gap:calc(var(--u)*3.5)}
+.scr.title .menu .btn:nth-child(-n+3){min-height:calc(var(--u)*17);font-size:calc(var(--fs)*1.1);padding-left:calc(var(--u)*8)}
+.scr.title .menu .btn:nth-child(1){min-height:calc(var(--u)*21);font-size:calc(var(--fs)*1.3)}
+.scr.title .menu .btn:nth-child(n+4){min-height:calc(var(--u)*14);font-size:calc(var(--fs)*.95)}
+.scr.title .menu [data-go=mute]{left:calc(var(--u)*18);right:auto;top:calc(var(--u)*8);min-height:0;font-size:calc(var(--fs)*.8)}
+.scr.title .ctl{left:calc(var(--u)*18);right:auto;bottom:calc(var(--u)*16)}
+.scr.title .foot{left:calc(var(--u)*18);right:auto;text-align:left;bottom:calc(var(--u)*8)}
 body.nodev [data-go=dev]{display:none}
 </style>
 <div id="wrap">
