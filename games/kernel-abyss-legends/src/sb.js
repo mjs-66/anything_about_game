@@ -15,10 +15,17 @@ async function sbRest(path,opt){
  finally{clearTimeout(to)}}
 const SBDB={
  ping:()=>sbRest('scores?select=id&limit=1'),
- add:rec=>sbRest('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:{name:rec.name,cls:rec.cls||'',score:rec.score,right_n:rec.right,wrong_n:rec.wrong,coop:rec.coop||''}}),
+ add(rec){
+  const base={name:rec.name,cls:rec.cls||'',score:rec.score,right_n:rec.right,wrong_n:rec.wrong,coop:rec.coop||''};
+  const full=Object.assign({level:rec.level||'',room:rec.room||'',dept:rec.dept||'',student_no:rec.no||''},base);
+  const post=b=>sbRest('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:b});
+  /* before the new columns exist, PostgREST answers 400 "Could not find the 'dept' column" */
+  return post(full).catch(e=>{if(e&&e.code=='http_400'&&/column/i.test(e.message||''))return post(base);throw e})},
  async rows(){
-  const a=await sbRest('scores?select=name,cls,score,right_n,wrong_n,created_at&order=created_at.desc&limit=5000')||[],m={};
-  for(const r of a){const k=r.name+'|'+r.cls,at=Date.parse(r.created_at)||0;const o=m[k]||(m[k]={name:r.name,cls:r.cls,best:0,runs:0,right:0,answered:0,last:r.score,at});
+  let a;try{a=await sbRest('scores?select=name,cls,level,room,dept,student_no,score,right_n,wrong_n,created_at&order=created_at.desc&limit=5000')}
+  catch(e){if(e&&e.code=='http_400')a=await sbRest('scores?select=name,cls,score,right_n,wrong_n,created_at&order=created_at.desc&limit=5000');else throw e}
+  a=a||[];const m={};
+  for(const r of a){const k=r.name+'|'+r.cls+'|'+(r.dept||''),at=Date.parse(r.created_at)||0;const o=m[k]||(m[k]={name:r.name,cls:r.cls,dept:r.dept||'',best:0,runs:0,right:0,answered:0,last:r.score,at});
    o.best=Math.max(o.best,r.score);o.runs++;o.right+=r.right_n;o.answered+=r.right_n+r.wrong_n}
   return Object.values(m)}};
 

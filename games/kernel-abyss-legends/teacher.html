@@ -25,7 +25,7 @@ button,select,input{font:inherit;color:inherit}
 .btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .filters select,.filters input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;min-height:40px}
-.filters input{flex:1;min-width:180px}
+.filters input{flex:1;min-width:160px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:none;padding:8px 12px;cursor:pointer;min-height:40px;color:var(--ink2)}
 .seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
@@ -74,7 +74,7 @@ footer{color:var(--ink3);font-size:13px;margin-top:20px}
   <div class="hbtn"><button class="btn" id="refresh">รีเฟรช</button><button class="btn" id="csvAll">CSV ทุกรอบ</button><button class="btn pri" id="csv">ดาวน์โหลด CSV</button></div>
  </header>
  <div class="filters">
-  <select id="cls" aria-label="เลือกชั้น"><option value="">ทุกชั้น/ห้อง</option></select>
+  <select id="lv" aria-label="ระดับชั้น"><option value="">ทุกระดับชั้น</option></select><select id="rm" aria-label="ห้อง"><option value="">ทุกห้อง</option></select><select id="dp" aria-label="แผนก"><option value="">ทุกแผนก</option></select>
   <input id="q" type="search" placeholder="ค้นหาชื่อนักเรียน" aria-label="ค้นหาชื่อนักเรียน">
   <div class="seg" id="range" role="group" aria-label="ช่วงเวลา"><button data-d="0" class="on">ทั้งหมด</button><button data-d="1">วันนี้</button><button data-d="7">7 วัน</button><button data-d="30">30 วัน</button></div>
   <span class="status" id="st">กำลังโหลด...</span>
@@ -91,6 +91,11 @@ footer{color:var(--ink3);font-size:13px;margin-top:20px}
   <div class="chart" id="chart"></div><div class="xl" id="xl"></div>
  </div>
  <div class="card">
+  <h2>สรุปตามห้องและแผนก</h2>
+  <p class="note">ค่าเฉลี่ยของคะแนนสูงสุดของนักเรียนในแต่ละกลุ่ม</p>
+  <div class="tw"><table><thead><tr><th>ชั้น/ห้อง</th><th>แผนก</th><th>นักเรียน</th><th>รอบที่เล่น</th><th>คะแนนสูงสุดเฉลี่ย</th><th>ตอบถูก</th></tr></thead><tbody id="gb"></tbody></table></div>
+ </div>
+ <div class="card">
   <h2>รายชื่อนักเรียน</h2>
   <p class="note">กดหัวตารางเพื่อเรียง · กดชื่อเพื่อดูทุกรอบที่เล่น</p>
   <div class="legendk"><span><span class="pill p-hi">7–10</span> ดี</span><span><span class="pill p-mid">4–6</span> พอใช้</span><span><span class="pill p-lo">0–3</span> ควรทบทวน</span></div>
@@ -103,7 +108,7 @@ footer{color:var(--ink3);font-size:13px;margin-top:20px}
 const SB={url:'https://nhbesgmgrkjvgolkiuua.supabase.co',key:'sb_publishable_hj8x3dNxASE8oeYKegAsuQ_G39-fN4I'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let RUNS=[],DAYS=0,SORT={k:'best',d:-1},OPEN=new Set(),LAST=null;
+let NEWC=true,RUNS=[],DAYS=0,SORT={k:'best',d:-1},OPEN=new Set(),LAST=null;
 const fmt=t=>{const d=new Date(t);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})};
 const pill=v=>'<span class="pill '+(v>=7?'p-hi':v>=4?'p-mid':'p-lo')+'">'+v+'</span>';
 async function load(){
@@ -111,19 +116,29 @@ async function load(){
  try{
   const all=[];for(let off=0;off<50000;off+=1000){
    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
-   const r=await fetch(SB.url+'/rest/v1/scores?select=name,cls,score,right_n,wrong_n,coop,created_at&order=created_at.desc,id.desc&limit=1000&offset='+off,{headers:{apikey:SB.key},signal:ctl.signal});clearTimeout(to);
+   const get=cols=>fetch(SB.url+'/rest/v1/scores?select='+cols+'&order=created_at.desc,id.desc&limit=1000&offset='+off,{headers:{apikey:SB.key},signal:ctl.signal});
+   let r=await get(NEWC?'name,cls,level,room,dept,student_no,score,right_n,wrong_n,coop,created_at':'name,cls,score,right_n,wrong_n,coop,created_at');
+   if(r.status==400&&NEWC){NEWC=false;r=await get('name,cls,score,right_n,wrong_n,coop,created_at')}clearTimeout(to);
    if(!r.ok)throw new Error('HTTP '+r.status);const a=await r.json();all.push(...a);if(a.length<1000)break}
-  RUNS=all.map(r=>({name:String(r.name||'').trim()||'?',cls:String(r.cls||'').trim(),score:r.score|0,right:r.right_n|0,wrong:r.wrong_n|0,coop:r.coop||'',at:Date.parse(r.created_at)||0}));
+  RUNS=all.map(r=>{const cls=String(r.cls||'').trim(),lv=r.level||lvOf(cls),rm=r.room||((/\/\s*([0-9A-Za-zก-ฮ]{1,3})/.exec(cls)||[])[1]||''),no=r.student_no||((/เลขที่\s*(\d+)/.exec(cls)||[])[1]||'');
+   return{name:String(r.name||'').trim()||'?',cls,level:lv,room:lv?rm:'',grp:lv?lv+(rm?'/'+rm:''):'ไม่ระบุชั้น',dept:String(r.dept||'').trim(),no,score:r.score|0,right:r.right_n|0,wrong:r.wrong_n|0,coop:r.coop||'',at:Date.parse(r.created_at)||0}});
   LAST=new Date();st.textContent='อัปเดตล่าสุด '+LAST.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   fillCls();render()}
  catch(e){st.className='status err';st.textContent='โหลดข้อมูลไม่สำเร็จ ('+(e.name=='AbortError'?'หมดเวลา':e.message)+') ลองกดรีเฟรช'}}
-function fillCls(){const s=$('cls'),cur=s.value,L=[...new Set(RUNS.map(r=>r.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));s.innerHTML='<option value="">ทุกชั้น/ห้อง</option>'+L.map(c=>'<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>').join('')}
-function filtered(){const c=$('cls').value,q=$('q').value.trim().toLowerCase(),since=DAYS?(DAYS==1?new Date().setHours(0,0,0,0):Date.now()-DAYS*864e5):0;
- return RUNS.filter(r=>(!c||r.cls===c)&&(!q||r.name.toLowerCase().includes(q))&&r.at>=since)}
-function students(runs){const m=new Map();for(const r of runs){const k=r.name+'\u0001'+r.cls;let s=m.get(k);if(!s){s={k,name:r.name,cls:r.cls,best:0,last:r.score,lastAt:r.at,runs:0,right:0,ans:0,list:[]};m.set(k,s)}
+const LEVELS=['ปวช.1','ปวช.2','ปวช.3','ปวส.1','ปวส.2'];
+const lvOf=c=>{const m=/(ปวช|ปวส)\.?\s*([123])/.exec(c||'');const l=m?m[1]+'.'+m[2]:'';return LEVELS.includes(l)?l:''};
+const grpOrd=g=>{const i=LEVELS.indexOf(g.split('/')[0]);return(i<0?99:i)*1000+(parseInt(g.split('/')[1])||0)};
+function opts(id,all,vals){const s=$(id),cur=s.value;s.innerHTML='<option value="">'+all+'</option>'+vals.map(v=>'<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join('');if(cur&&!vals.includes(cur))s.value=''}
+function fillCls(){
+ const lvs=LEVELS.filter(l=>RUNS.some(r=>r.level===l));if(RUNS.some(r=>!r.level))lvs.push('ไม่ระบุชั้น');opts('lv','ทุกระดับชั้น',lvs);
+ const lv=$('lv').value;opts('rm','ทุกห้อง',[...new Set(RUNS.filter(r=>r.level&&r.room&&(!lv||r.level===lv)).map(r=>r.grp))].sort((a,b)=>grpOrd(a)-grpOrd(b)));
+ opts('dp','ทุกแผนก',[...new Set(RUNS.map(r=>r.dept||'ไม่ระบุแผนก'))].sort((a,b)=>a.localeCompare(b,'th')))}
+function filtered(){const lv=$('lv').value,rm=$('rm').value,dp=$('dp').value,q=$('q').value.trim().toLowerCase(),since=DAYS?(DAYS==1?new Date().setHours(0,0,0,0):Date.now()-DAYS*864e5):0;
+ return RUNS.filter(r=>(!lv||(lv=='ไม่ระบุชั้น'?!r.level:r.level===lv))&&(!rm||r.grp===rm)&&(!dp||(r.dept||'ไม่ระบุแผนก')===dp)&&(!q||r.name.toLowerCase().includes(q))&&r.at>=since)}
+function students(runs){const m=new Map();for(const r of runs){const k=[r.name,r.grp,r.dept,r.no].join('\u0001');let s=m.get(k);if(!s){s={k,name:r.name,cls:r.cls,grp:r.grp,dept:r.dept,no:r.no,best:0,last:r.score,lastAt:r.at,runs:0,right:0,ans:0,list:[]};m.set(k,s)}
  s.best=Math.max(s.best,r.score);s.runs++;s.right+=r.right;s.ans+=r.right+r.wrong;s.list.push(r);if(r.at>s.lastAt){s.lastAt=r.at;s.last=r.score}}
  for(const s of m.values())s.pct=s.ans?s.right/s.ans:-1;return[...m.values()]}
-const COLS=[['name','ชื่อ'],['cls','ชั้น/เลขที่'],['best','คะแนนสูงสุด'],['last','ครั้งล่าสุด'],['runs','เล่น (รอบ)'],['pct','ตอบถูก'],['lastAt','เล่นล่าสุด']];
+const COLS=[['name','ชื่อ'],['grp','ชั้น/ห้อง'],['dept','แผนก'],['no','เลขที่'],['best','คะแนนสูงสุด'],['last','ครั้งล่าสุด'],['runs','เล่น (รอบ)'],['pct','ตอบถูก'],['lastAt','เล่นล่าสุด']];
 function render(){
  const runs=filtered(),S=students(runs);
  $('kS').textContent=S.length.toLocaleString('th-TH');$('kR').textContent=runs.length.toLocaleString('th-TH');
@@ -133,21 +148,24 @@ function render(){
  $('chart').innerHTML=cnt.map((n,i)=>'<div class="bar" data-t="คะแนน '+i+' : '+n+' คน"><b style="bottom:'+(n/mx*100)+'%">'+(n||'')+'</b><i style="height:'+(n/mx*100)+'%"></i></div>').join('');
  $('xl').innerHTML=cnt.map((_,i)=>'<span>'+i+'</span>').join('');
  $('th').innerHTML=COLS.map(([k,l])=>'<th data-k="'+k+'"'+(SORT.k==k?' aria-sort="'+(SORT.d>0?'ascending':'descending')+'"':'')+'>'+l+' <span class="ar">'+(SORT.k==k?(SORT.d>0?'▲':'▼'):'')+'</span></th>').join('');
- const k=SORT.k,d=SORT.d;S.sort((a,b)=>{const x=a[k],y=b[k];return(typeof x=='string'?x.localeCompare(y,'th'):x-y)*d||b.best-a.best||a.name.localeCompare(b.name,'th')});
- if(!S.length){$('tb').innerHTML='<tr><td colspan="7" class="empty">'+(RUNS.length?'ไม่พบนักเรียนตามตัวกรองนี้':'ยังไม่มีคะแนน เมื่อนักเรียนเล่นจบรอบ คะแนนจะขึ้นที่นี่')+'</td></tr>';return}
+ const k=SORT.k,d=SORT.d;S.sort((a,b)=>{const x=a[k],y=b[k];return(k=='grp'?grpOrd(x)-grpOrd(y):k=='no'?(parseInt(x)||999)-(parseInt(y)||999):typeof x=='string'?x.localeCompare(y,'th'):x-y)*d||b.best-a.best||a.name.localeCompare(b.name,'th')});
+ const G=new Map();for(const st of S){const gk=st.grp+'\u0001'+(st.dept||'');let g=G.get(gk);if(!g){g={grp:st.grp,dept:st.dept,n:0,best:0,runs:0,right:0,ans:0};G.set(gk,g)}g.n++;g.best+=st.best;g.runs+=st.runs;g.right+=st.right;g.ans+=st.ans}
+ const GL=[...G.values()].sort((a,b)=>grpOrd(a.grp)-grpOrd(b.grp)||String(a.dept).localeCompare(b.dept,'th'));
+ $('gb').innerHTML=GL.length?GL.map(g=>{const av=g.best/g.n;return'<tr><td class="n"><b>'+esc(g.grp)+'</b></td><td>'+esc(g.dept||'ไม่ระบุแผนก')+'</td><td class="n">'+g.n+'</td><td class="n">'+g.runs+'</td><td class="n">'+pill(av.toFixed(1))+'</td><td class="n">'+(g.ans?Math.round(g.right/g.ans*100)+'%':'–')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">ยังไม่มีข้อมูล</td></tr>';
+ if(!S.length){$('tb').innerHTML='<tr><td colspan="9" class="empty">'+(RUNS.length?'ไม่พบนักเรียนตามตัวกรองนี้':'ยังไม่มีคะแนน เมื่อนักเรียนเล่นจบรอบ คะแนนจะขึ้นที่นี่')+'</td></tr>';return}
  $('tb').innerHTML=S.map(s=>{const o=OPEN.has(s.k);
-  return '<tr class="s'+(o?' open':'')+'" data-k="'+esc(s.k)+'" tabindex="0"><td><b>'+esc(s.name)+'</b></td><td>'+esc(s.cls||'–')+'</td><td class="n">'+pill(s.best)+'</td><td class="n">'+s.last+' / 10</td><td class="n">'+s.runs+'</td><td class="n">'+(s.ans?s.right+'/'+s.ans+' ('+Math.round(s.pct*100)+'%)':'–')+'</td><td class="n">'+fmt(s.lastAt)+'</td></tr>'+
-  (o?'<tr class="open"><td colspan="7"><div class="runs">'+s.list.sort((a,b)=>b.at-a.at).map(r=>'<div><span>'+fmt(r.at)+'</span><span>คะแนน <b>'+r.score+'</b>/10</span><span>ถูก '+r.right+' · ผิด '+r.wrong+'</span>'+(r.coop?'<span>เล่นคู่กับ '+esc(r.coop)+'</span>':'')+'</div>').join('')+'</div></td></tr>':'')}).join('')}
-$('th').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;SORT=SORT.k==k?{k,d:-SORT.d}:{k,d:(k=='name'||k=='cls')?1:-1};render()});
+  return '<tr class="s'+(o?' open':'')+'" data-k="'+esc(s.k)+'" tabindex="0"><td><b>'+esc(s.name)+'</b></td><td class="n">'+esc(s.grp)+'</td><td>'+esc(s.dept||'–')+'</td><td class="n">'+esc(s.no||'–')+'</td><td class="n">'+pill(s.best)+'</td><td class="n">'+s.last+' / 10</td><td class="n">'+s.runs+'</td><td class="n">'+(s.ans?s.right+'/'+s.ans+' ('+Math.round(s.pct*100)+'%)':'–')+'</td><td class="n">'+fmt(s.lastAt)+'</td></tr>'+
+  (o?'<tr class="open"><td colspan="9"><div class="runs">'+s.list.sort((a,b)=>b.at-a.at).map(r=>'<div><span>'+fmt(r.at)+'</span><span>คะแนน <b>'+r.score+'</b>/10</span><span>ถูก '+r.right+' · ผิด '+r.wrong+'</span>'+(r.coop?'<span>เล่นคู่กับ '+esc(r.coop)+'</span>':'')+'</div>').join('')+'</div></td></tr>':'')}).join('')}
+$('th').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;SORT=SORT.k==k?{k,d:-SORT.d}:{k,d:(k=='name'||k=='grp'||k=='dept'||k=='no')?1:-1};render()});
 const tog=tr=>{const k=tr.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()};
 $('tb').addEventListener('click',e=>{const tr=e.target.closest('tr.s');if(tr)tog(tr)});
 $('tb').addEventListener('keydown',e=>{const tr=e.target.closest('tr.s');if(tr&&(e.key=='Enter'||e.key==' ')){e.preventDefault();tog(tr)}});
-$('cls').onchange=render;$('q').oninput=render;$('refresh').onclick=load;
+$('lv').onchange=()=>{fillCls();render()};$('rm').onchange=render;$('dp').onchange=render;$('q').oninput=render;$('refresh').onclick=load;
 $('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;DAYS=+b.dataset.d;[...$('range').children].forEach(x=>x.classList.toggle('on',x===b));render()};
 const tip=$('tip');$('chart').addEventListener('mousemove',e=>{const b=e.target.closest('.bar');if(!b){tip.style.opacity=0;return}tip.textContent=b.dataset.t;tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.style.opacity=1});$('chart').addEventListener('mouseleave',()=>tip.style.opacity=0);
 function dl(name,rows){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-$('csv').onclick=()=>{const S=students(filtered()).sort((a,b)=>b.best-a.best);dl('kernel-abyss-students.csv',[['ชื่อ','ชั้น/เลขที่','คะแนนสูงสุด (เต็ม 10)','คะแนนครั้งล่าสุด','จำนวนรอบ','ตอบถูก','ตอบทั้งหมด','ร้อยละถูก','เล่นล่าสุด']].concat(S.map(s=>[s.name,s.cls,s.best,s.last,s.runs,s.right,s.ans,s.ans?Math.round(s.pct*100):'',fmt(s.lastAt)])))};
-$('csvAll').onclick=()=>dl('kernel-abyss-all-runs.csv',[['เวลา','ชื่อ','ชั้น/เลขที่','คะแนน','ถูก','ผิด','เล่นคู่กับ']].concat(filtered().map(r=>[fmt(r.at),r.name,r.cls,r.score,r.right,r.wrong,r.coop])));
+$('csv').onclick=()=>{const S=students(filtered()).sort((a,b)=>b.best-a.best);dl('kernel-abyss-students.csv',[['ชื่อ','ชั้น/ห้อง','แผนก','เลขที่','คะแนนสูงสุด (เต็ม 10)','คะแนนครั้งล่าสุด','จำนวนรอบ','ตอบถูก','ตอบทั้งหมด','ร้อยละถูก','เล่นล่าสุด']].concat(S.map(s=>[s.name,s.grp,s.dept,s.no,s.best,s.last,s.runs,s.right,s.ans,s.ans?Math.round(s.pct*100):'',fmt(s.lastAt)])))};
+$('csvAll').onclick=()=>dl('kernel-abyss-all-runs.csv',[['เวลา','ชื่อ','ชั้น/ห้อง','แผนก','เลขที่','คะแนน','ถูก','ผิด','เล่นคู่กับ']].concat(filtered().map(r=>[fmt(r.at),r.name,r.grp,r.dept,r.no,r.score,r.right,r.wrong,r.coop])));
 load();setInterval(()=>{if(!document.hidden)load()},30000);
 </script>
 </body>
