@@ -342,6 +342,17 @@ body.touch #coop{bottom:auto;top:calc(var(--u)*48)}
 #csub small{text-wrap:balance}
 #cs .csk{font:600 max(12px,calc(var(--u)*5)) var(--tx);color:#b8c4e6;opacity:.85}
 #cs .csk{top:calc(var(--u)*5);bottom:auto;right:calc(var(--u)*6)}
+/* ---- title screen v2: big logo, left column menu ---- */
+.scr.title{flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(var(--u)*9);padding:0 calc(var(--u)*18);background:linear-gradient(90deg,rgba(3,5,14,.92) 0%,rgba(3,5,14,.7) 40%,rgba(3,5,14,0) 66%),radial-gradient(ellipse at 74% 62%,transparent 35%,rgba(0,0,0,.5));backdrop-filter:none}
+.scr.title .logo{position:static}
+.scr.title .logo small{font-size:calc(var(--u)*5);margin-bottom:calc(var(--u)*4)}
+.scr.title .logo h1{font-size:calc(var(--u)*29);line-height:1.08}
+.scr.title .logo h2{font-size:calc(var(--u)*11);margin-top:calc(var(--u)*5)}
+.logo .tagl{margin:calc(var(--u)*5) 0 0;font:600 var(--fs) var(--tx);color:#c9d6f5;max-width:calc(var(--u)*190)}
+.scr.title .menu{width:calc(var(--u)*156);min-width:0}
+.scr.title .menu [data-go=mute]{position:absolute;top:calc(var(--u)*7);right:calc(var(--u)*8);grid-column:auto;font-size:calc(var(--fs)*.8);padding:calc(var(--u)*1.6) calc(var(--u)*4);min-height:0;background:rgba(5,9,20,.6)}
+.scr.title .ctl{left:auto;right:calc(var(--u)*8);bottom:calc(var(--u)*15);border:1px solid var(--line);border-image:none;border-radius:var(--r);background:rgba(5,9,20,.72);filter:none;padding:calc(var(--u)*2) calc(var(--u)*4);font-size:max(11px,calc(var(--u)*4.8))}
+.scr.title .foot{left:auto;right:calc(var(--u)*8);text-align:right;bottom:calc(var(--u)*7);font-size:max(9px,calc(var(--u)*4.2));color:#8a97c2}
 </style>
 <div id="wrap">
 <canvas id="cv" width="480" height="270"></canvas>
@@ -944,7 +955,7 @@ function renderWorld(){
 let MF=null;
 function renderMenu(){
  if(!MF)MF=mkFloor(0,300,5);cam.x=Math.sin(gt*.12)*90;cam.y=Math.cos(gt*.09)*90-40;drawSky(0);const o=pj(0,0);g.drawImage(MF.c,o[0]-MF.ox,o[1]-MF.oy);
- if(menuHero>=0){const a=menuAnim(menuHero,gt);g.globalAlpha=.4;g.fillStyle='#000';g.fillRect(240,GY-4,44,4);g.globalAlpha=1;g.save();g.translate(262,GY-4);g.scale(3,3);drawHero(menuHero,0,0,1,a);g.restore()}}
+ if(menuHero>=0){const a=menuAnim(menuHero,gt);g.globalAlpha=.4;g.fillStyle='#000';g.fillRect(336,GY-4,56,4);g.globalAlpha=1;{const c=CH[menuHero].col,gr=g.createRadialGradient(364,GY-44,6,364,GY-44,110);gr.addColorStop(0,c+'40');gr.addColorStop(.5,c+'14');gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(240,GY-160,250,190);g.strokeStyle=c+'88';g.lineWidth=1;g.beginPath();g.ellipse(364,GY-2,34,9,0,0,6.283);g.stroke();g.strokeStyle=c+'33';g.beginPath();g.ellipse(364,GY-2,48,13,0,0,6.283);g.stroke()}g.save();g.translate(364,GY-4);g.scale(3.6,3.6);drawHero(menuHero,0,0,1,a);g.restore()}}
 let menuZ=0,menuHero=-1;
 function menuAnim(ci,t){const n=CH[ci].st.length,ph=(t*1.15+ci*.4)%3;if(ph<1.1)return{m:'idle',t,step:0};const k=ph-1.1,seg=1.9/n,step=Math.min(n-1,Math.floor(k/seg));return{m:'atk',t,step,cf:CH[ci].st[step],p:(k-step*seg)/seg}}
 function heroAnim(){const p=P,mv=Math.hypot(p.vx,p.vy),m=p.st=='atk'?'atk':p.st=='skill'?'skill':p.st=='dash'?'dash':p.st=='hurt'?'hurt':mv>20?'run':'idle';
@@ -1823,7 +1834,7 @@ const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart
 
 function showTitle(){cdxOn=false;
  state='title';modal='menu';menuZ=0;menuHero=selCh;musOn=true;mMode=0;mZ=0;$('hud').hidden=true;$('cine').hidden=true;$('tip').hidden=true;room=null;E=[];PR=[];HZ=[];PT=[];DN=[];PU=[];SQ=[];cine=null;
- showOv('<div class="logo"><small>DEBUGGER PROTOCOL</small><h1>KERNEL<br>ABYSS</h1><h2>LEGENDS</h2></div><div class="menu"><button class="btn pri" data-go="select">เริ่มรันใหม่ ▶</button><button class="btn" data-go="online">เล่นออนไลน์ 2 คน</button><button class="btn" data-go="board">ตารางคะแนน</button><button class="btn" data-go="ups">อัปเกรดถาวร <em>◈ '+SAVE.cores+'</em></button><button class="btn" data-go="codex">สารานุกรมไวรัส <em>'+codexN()+'/10</em></button><button class="btn" data-go="how">วิธีเล่น</button><button class="btn" data-go="story">ดูฉากเปิดเกม</button><button class="btn" data-go="mute">เสียง: '+(muted?'ปิด':'เปิด')+'</button></div><div class="ctl"><span>'+kc('W A S D')+' เดิน</span><span>'+kc('Q')+kc('E')+' สกิล</span><span>'+kc('J')+' โจมตี</span><span>'+kc('Space')+' แดช</span></div><div class="foot">BEST ROOM '+SAVE.best+'/20 · CLEARS '+SAVE.wins+' · RUNS '+SAVE.runs+'</div>','title clear');
+ showOv('<div class="logo"><small>DEBUGGER PROTOCOL</small><h1>KERNEL<br>ABYSS</h1><h2>LEGENDS</h2><p class="tagl">ปราบไวรัส 10 สายพันธุ์ และเรียนรู้วิธีป้องกันภัยไซเบอร์</p></div><div class="menu"><button class="btn pri" data-go="select">เริ่มรันใหม่ ▶</button><button class="btn" data-go="online">เล่นออนไลน์ 2 คน</button><button class="btn" data-go="board">ตารางคะแนน</button><button class="btn" data-go="ups">อัปเกรดถาวร <em>◈ '+SAVE.cores+'</em></button><button class="btn" data-go="codex">สารานุกรมไวรัส <em>'+codexN()+'/10</em></button><button class="btn" data-go="how">วิธีเล่น</button><button class="btn" data-go="story">ดูฉากเปิดเกม</button><button class="btn" data-go="mute">เสียง: '+(muted?'ปิด':'เปิด')+'</button></div><div class="ctl"><span>'+kc('W A S D')+' เดิน</span><span>'+kc('Q')+kc('E')+' สกิล</span><span>'+kc('J')+' โจมตี</span><span>'+kc('Space')+' แดช</span></div><div class="foot">BEST ROOM '+SAVE.best+'/20 · CLEARS '+SAVE.wins+' · RUNS '+SAVE.runs+'</div>','title clear');
  onKey=c=>{if(c=='Enter'||c=='Space'){GO.select();return true}}}
 GO.title=showTitle;
 GO.mute=()=>{setMute(!muted);syncMuteLbl()};
