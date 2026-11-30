@@ -2,7 +2,7 @@
 /* Each run asks for a name, computes a score at the end and saves it.
    Online: artifact db  scores/<uid>  {players:{<key>:{name,cls,best,runs,last,win,at}}}
            plus every run in scores/<uid>/runs/<auto>.  Offline: localStorage only. */
-const SC={name:'',cls:'',db:null,uid:null,dl:null,st:'wait',q:Promise.resolve(),local:[],last:null};
+const SC={pk:'',name:'',cls:'',db:null,uid:null,dl:null,st:'wait',q:Promise.resolve(),local:[],last:null};
 const SCK='kalScores1';
 const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cleanTxt=(s,n)=>String(s||'').replace(/[\u0000-\u001f\u007f​-‏‪-‮⁠-⁯﻿]/g,'').replace(/\s+/g,' ').trim().slice(0,n);
@@ -10,7 +10,9 @@ function scLoad(){try{const o=JSON.parse(localStorage.getItem(SCK)||'{}');SC.nam
 function scPut(){try{localStorage.setItem(SCK,JSON.stringify({name:SC.name,cls:SC.cls,local:SC.local.slice(-300)}))}catch(e){}}
 function pkey(n,c){let h=2166136261;const s=(n.toLowerCase()+'|'+c.toLowerCase());for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 'p'+(h>>>0).toString(36)}
 async function scoreInit(){
- scLoad();
+ scLoad();profLoad();
+ putSave=function(){try{localStorage.setItem(SC.pk||SK,JSON.stringify(SAVE))}catch(e){}};
+ if(SC.name)useProfile(SC.name,SC.cls);
  const C=window.claude;if(!C||!C.use){SC.mode='sb';SC.st='wait';SBDB.ping().then(()=>{SC.st='on'},()=>{SC.st='err'});return}
  try{
   const [db,user,dl]=await Promise.all([C.use('db'),C.use('user'),C.use('downloads').catch(()=>null)]);
@@ -53,7 +55,7 @@ function askName(cb,sub){
  showOv('<div class="pn nmp"><small class="k">ลงชื่อก่อนเริ่มเล่น · คะแนนจะบันทึกด้วยชื่อนี้</small><h3>ใครกำลังเล่นอยู่?</h3>'+(sub?'<p>'+sub+'</p>':'')+
   '<label>ชื่อ-นามสกุล หรือชื่อเล่น<input id="nmN" maxlength="40" autocomplete="off" spellcheck="false" value="'+escH(SC.name)+'"></label>'+
   '<label>ชั้น / ห้อง / เลขที่ <small>(ไม่บังคับ)</small><input id="nmC" maxlength="24" autocomplete="off" spellcheck="false" placeholder="เช่น ปวช.2/1 เลขที่ 12" value="'+escH(SC.cls)+'"></label>'+
-  '<p class="nmw" id="nmW">'+scStatusTxt()+'</p><div class="row"><button class="btn" data-go="nmBack">กลับ</button><button class="btn pri" data-go="nmOk">เริ่มเล่น ▶</button></div></div>');
+  recentHtml()+'<p class="nmw" id="nmW">'+scStatusTxt()+'</p><div class="row"><button class="btn" data-go="nmBack">กลับ</button><button class="btn pri" data-go="nmOk">'+(sub?'ตกลง':'เริ่มเล่น ▶')+'</button></div></div>');
  const n=$('nmN'),c=$('nmC');
  for(const el of[n,c])el.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();if(el===n&&!c.value)c.focus();else GO.nmOk()}else if(e.key=='Escape')GO.nmBack()});
  setTimeout(()=>{try{n.focus();n.select()}catch(e){}},30);
@@ -61,7 +63,7 @@ function askName(cb,sub){
 GO.nmOk=()=>{
  const n=cleanTxt($('nmN').value,40),c=cleanTxt($('nmC').value,24);
  if(!n){const w=$('nmW');w.innerHTML='<span class="no">กรุณาพิมพ์ชื่อก่อนเริ่มเล่น</span>';$('nmN').focus();sfx('warn');return}
- SC.name=n;SC.cls=c;scPut();const f=nmCb;nmCb=null;if(f)f()};
+ SC.name=n;SC.cls=c;scPut();useProfile(n,c);PROFS[SC.pk].at=Date.now();profPut();const f=nmCb;nmCb=null;if(f)f()};
 GO.nmBack=()=>{nmCb=null;showTitle()};
 
 /* ---------- scoreboard ---------- */
@@ -100,3 +102,28 @@ GO.sbCsv=async()=>{
  const blob=new Blob([csv],{type:'text/csv'});
  if(!SC.dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kernel-abyss-scores.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return}
  try{await SC.dl.save({filename:'kernel-abyss-scores.csv',data:blob})}catch(e){toast('ดาวน์โหลดไม่สำเร็จ','')}};
+
+/* ---------- per-player profiles on this device ---------- */
+/* Shared lab computers: each name+class gets its own game save (cores, upgrades, codex, notes, tutorial).
+   Everything stays in this browser's localStorage; nothing about the device is sent anywhere. */
+const PROFK='kalProfiles1',MIGK='kalProfMig1';
+let PROFS={};
+function profLoad(){try{const o=JSON.parse(localStorage.getItem(PROFK)||'{}');PROFS=o&&typeof o=='object'?o:{}}catch(e){PROFS={}}}
+function profPut(){try{localStorage.setItem(PROFK,JSON.stringify(PROFS))}catch(e){}}
+const freshSave=()=>({cores:0,up:{hp:0,atk:0,en:0,kit:0,rel:0,rev:0},best:0,wins:0,runs:0,tut:0,intro:0,kills:0,muted:SAVE.muted||0,codex:0,qr:0,qw:0,notes:{}});
+function useProfile(n,c){
+ const k=SK+'|'+pkey(n,c);if(SC.pk===k)return;
+ if(SC.pk)putSave();
+ let s=null;try{s=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+ if(!s&&!localStorage.getItem(MIGK)){try{s=JSON.parse(localStorage.getItem(SK)||'null');localStorage.setItem(MIGK,'1')}catch(e){}}
+ const f=freshSave(),m=SAVE.muted;SAVE=Object.assign(f,s||{});SAVE.up=Object.assign(freshSave().up,(s&&s.up)||{});SAVE.notes=Object.assign({},(s&&s.notes)||{});SAVE.muted=m;
+ SC.pk=k;PROFS[k]={name:n,cls:c,at:Date.now()};profPut();putSave()}
+function myStats(){const L=SC.local.filter(r=>r.total!=null&&r.name==SC.name&&(r.cls||'')==SC.cls);return{runs:L.length,best:L.reduce((a,r)=>Math.max(a,r.score),0),last:L.length?L[L.length-1].score:null}}
+function meChip(){
+ if(!SC.name)return '';const st=myStats();
+ return '<div class="mechip"><div><small>ยินดีต้อนรับกลับ</small><b>'+escH(SC.name)+'</b>'+(SC.cls?'<span>'+escH(SC.cls)+'</span>':'')+'</div><div class="mest">'+(st.runs?'<span>คะแนนสูงสุด <b>'+st.best+'/10</b></span><span>เล่นแล้ว <b>'+st.runs+'</b> รอบ</span>':'<span>ยังไม่มีคะแนนสอบ</span>')+'</div><button class="btn" data-go="swp">เปลี่ยนผู้เล่น</button></div>'}
+GO.swp=()=>askName(()=>showTitle(),'เลือกชื่อของคุณ หรือพิมพ์ชื่อใหม่ ความคืบหน้าในเกมของแต่ละคนจะแยกกัน');
+function recentHtml(){
+ const L=Object.values(PROFS).filter(p=>p&&p.name).sort((a,b)=>b.at-a.at).slice(0,8);if(!L.length)return '';
+ return '<div class="nmr"><small>ผู้เล่นที่เคยใช้เครื่องนี้</small><div>'+L.map((p,i)=>'<button class="btn'+(p.name==SC.name&&(p.cls||'')==SC.cls?' on':'')+'" data-go="nmPick" data-arg="'+i+'">'+escH(p.name)+(p.cls?' <i>'+escH(p.cls)+'</i>':'')+'</button>').join('')+'</div></div>'}
+GO.nmPick=i=>{const L=Object.values(PROFS).filter(p=>p&&p.name).sort((a,b)=>b.at-a.at),p=L[+i];if(!p)return;$('nmN').value=p.name;$('nmC').value=p.cls||'';document.querySelectorAll('.nmr .btn').forEach((b,j)=>b.classList.toggle('on',j==+i))};

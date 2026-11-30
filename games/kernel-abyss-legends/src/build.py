@@ -224,5 +224,7 @@ html = R(html, "/* ================= player name · score · scoreboard ========
 html = R(html, "function showDev(){\n const inRun", "function showDev(){\n if(!DEVOK())return;const inRun")
 html = R(html, "scoreInit();netInit();showTitle();", "if(!DEVOK())document.body.classList.add('nodev');scoreInit();netInit();showTitle();")
 html = R(html, "</style>", "body.nodev [data-go=dev]{display:none}\n</style>")
+# ---- v3.17: per-player profiles on shared devices ----
+html = R(html, '</div><div class="menu"><button class="btn pri" data-go="select">', "</div>'+meChip()+'<div class=\"menu\"><button class=\"btn pri\" data-go=\"select\">")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
