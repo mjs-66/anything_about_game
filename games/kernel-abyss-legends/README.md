@@ -7,6 +7,7 @@
 
 ## เล่นออนไลน์
 - เว็บสาธารณะ: https://kernel-abyss.netlify.app (คะแนนเก็บใน Supabase)
+- หน้าสำหรับครู: https://kernel-abyss.netlify.app/teacher (ไฟล์ `teacher.html`) ดูคะแนนรายคน กรองตามชั้น ดาวน์โหลด CSV
 - ลิงก์บน claude.ai: https://claude.ai/artifact/9NkFJ7KPthduTfEwCvMfjV
 - อัปเดตเว็บ: แก้ไฟล์ใน `src/` ประกอบ `index.html` ใหม่ แล้ว deploy `index.html` ขึ้นเว็บ kernel-abyss บน Netlify
 
