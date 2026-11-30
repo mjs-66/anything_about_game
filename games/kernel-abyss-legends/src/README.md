@@ -1,0 +1,28 @@
+# ไฟล์ต้นฉบับของ Kernel Abyss Legends
+
+`index.html` ในโฟลเดอร์ด้านบนถูกประกอบจากไฟล์ในโฟลเดอร์นี้ ห้ามแก้ `index.html` ตรง ๆ ให้แก้ไฟล์ที่นี่แล้วประกอบใหม่
+
+## ประกอบเกม
+```
+cd games/kernel-abyss-legends
+python3 src/build.py side-scroller.html index.html
+```
+`side-scroller.html` คือเกมเวอร์ชัน 2 ที่ใช้เป็นฐาน แล้ว `build.py` จะแทรกโมดูลต่าง ๆ ตามลำดับ
+
+## ไฟล์หลัก
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `iso_world.js`, `core.js` | โลกแบบไอโซเมตริก การเดิน กล้อง |
+| `cutscenes.js` | ฉากเปิด ฉากเปิดตัวบอส ฉากจบ |
+| `sil.js` | ตัวละครผู้เล่น 3 ตัว |
+| `king.js` | บอสสุดท้าย Ransomware King |
+| `bgm.js`, `emb/*.mp3` | เพลงประกอบ (ฝังเป็น base64) |
+| `codex2.js` | สารานุกรมไวรัส |
+| `mouse.js` | หันตามเมาส์ |
+| `dev.js` | โหมดนักพัฒนา (F2 หรือ `#dev`) |
+| `score.js` | ลงชื่อ คะแนนสอบ ตารางคะแนน |
+| `net.js` | เล่นออนไลน์ 2 คน |
+| `sb.js` | ต่อ Supabase เมื่อเปิดนอก claude.ai |
+| `ui_css.txt`, `ui_js.txt`, `ui2.css`, `coop.css` | หน้าตา UI |
+| `pfx/pfx.bundle.js`, `vfx.js` | เอฟเฟกต์ pixelfx (MIT) |
+| `sbb/rt.bundle.js` | @supabase/realtime-js (MIT) |
