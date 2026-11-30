@@ -274,6 +274,22 @@ body.touch #pad{display:flex}
 @media (max-aspect-ratio:1/1){.cd2{flex-direction:column}}
 body.aim #cv{cursor:none}
 .devp{width:calc(var(--u)*400)}.devp h5{margin:calc(var(--u)*4) 0 calc(var(--u)*2);color:var(--gold)}.devp .dr{margin-top:0;justify-content:flex-start;gap:calc(var(--u)*2.5)}.devp .btn{padding:calc(var(--u)*1) calc(var(--u)*4)}.dzs{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*2)}.dz{display:flex;align-items:center;gap:calc(var(--u)*1.5)}.dz small{font:calc(var(--u)*5) var(--px);min-width:calc(var(--u)*8);text-align:right}.dz .btn{flex:1;padding:calc(var(--u)*.8) calc(var(--u)*1.5)}.logo{cursor:default}
+.nmp{width:calc(var(--u)*260)}.nmp label{display:block;margin-top:calc(var(--u)*4);color:var(--ink)}.nmp label small{color:var(--mut)}
+.nmp input,.lbj input{display:block;width:100%;margin-top:calc(var(--u)*1.5);background:#050914;color:var(--ink);border:calc(var(--u)*1) solid #33407f;font:600 calc(var(--fs)*1.15) var(--tx);padding:calc(var(--u)*2.5) calc(var(--u)*3);-webkit-user-select:text;user-select:text}
+.nmp input:focus,.lbj input:focus{outline:none;border-color:var(--ac)}
+.nmw{font-size:.85em;color:var(--mut);margin-top:calc(var(--u)*3)}.ok{color:var(--ok)}.no{color:#ff9aa8}
+.scb{display:grid;grid-template-columns:1fr auto;gap:calc(var(--u)*2) calc(var(--u)*6);margin:calc(var(--u)*4) 0;padding:calc(var(--u)*3) calc(var(--u)*5);background:#070c1c;border:calc(var(--u)*1) solid #33407f}
+.scb small{display:block;color:var(--mut);font-size:.8em}.scl b{font-size:1.15em}.scn{text-align:right}.scn b{font:calc(var(--u)*11) var(--px);color:var(--gold);text-shadow:2px 2px 0 #000}.scn em{display:block;color:var(--ok);font-style:normal;font-size:.85em}
+.scp{grid-column:1/3;display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.5) calc(var(--u)*5);font-size:.8em;color:#9fb4d9}.scs{grid-column:1/3;font-size:.8em}
+.sbp{width:calc(var(--u)*380)}.sbt{margin-top:calc(var(--u)*2)!important;justify-content:flex-start}.sbw{max-height:calc(var(--u)*150);overflow:auto;margin-top:calc(var(--u)*3);border:calc(var(--u)*1) solid #1c2a5c}
+.sbw table{width:100%;border-collapse:collapse;font-size:.85em}.sbw th{position:sticky;top:0;background:#101a3a;color:var(--gold);font-weight:600;text-align:left;padding:calc(var(--u)*1.5) calc(var(--u)*2.5)}.sbw td{padding:calc(var(--u)*1.2) calc(var(--u)*2.5);border-top:1px solid #16204a}.sbw tr.me td{background:#14295a}.sbw p{padding:calc(var(--u)*4)}
+.lbp0{width:calc(var(--u)*300)}.lbp0 h5{margin:calc(var(--u)*3) 0 calc(var(--u)*1.5);color:var(--gold)}.lbp0 .dr{margin-top:0;justify-content:flex-start;gap:calc(var(--u)*2.5)}
+.lbj{gap:calc(var(--u)*3)!important}.lbj input{width:calc(var(--u)*80);display:inline-block;margin:0;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:var(--px)}
+.lbcode{text-align:center;margin:calc(var(--u)*3) 0}.lbcode small{display:block;color:var(--mut)}.lbcode b{font:calc(var(--u)*16) var(--px);color:var(--gold);letter-spacing:.25em;text-shadow:3px 3px 0 #000}
+.lbps{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3)}.lbp{background:#070c1c;border:calc(var(--u)*1) solid #33407f;padding:calc(var(--u)*2.5) calc(var(--u)*4)}.lbp.me{border-color:var(--ac)}.lbp.off{opacity:.55}.lbp small,.lbp span{display:block;color:var(--mut);font-size:.8em}.lbp b{display:block;font-size:1.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#coop{position:absolute;left:calc(var(--u)*5);bottom:calc(var(--u)*6);width:calc(var(--u)*82);padding:calc(var(--u)*1.5) calc(var(--u)*3);background:rgba(5,9,20,.75);border:calc(var(--u)*.8) solid #33407f;font-size:calc(var(--fs)*.85);color:var(--ink)}
+#coop small{display:block;color:var(--mut);font-size:.8em}#coop b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#coop i{display:block;height:calc(var(--u)*2.5);background:#000;margin-top:calc(var(--u)*1)}#coop u{display:block;height:100%;background:#6dff9a}
+body.touch #coop{bottom:auto;top:calc(var(--u)*48)}
 </style>
 <div id="wrap">
 <canvas id="cv" width="480" height="270"></canvas>
@@ -853,12 +869,13 @@ function renderWorld(){
  if(room.type!='boss')drawPortal();
  for(const s of SQ){const k=Math.max(0,s.t);g.globalAlpha=.8;isoRing(s.x,s.y,4+k*18,Z.c,2);const q=pj(s.x,s.y);px(q[0]-3,q[1]-12,6,12,Z.c);g.globalAlpha=1}
  for(const e of E){if((e.dead&&!e.boss)||e.hide)continue;const al=(e.alt||0)+(e.jz||0);shadow(e.x,e.y,e.r*(1-Math.min(.5,al/160)))}
- if(P&&!P.dead)shadow(P.x,P.y,8);
+ if(P&&!P.dead)shadow(P.x,P.y,8);if(RPX&&RPX.ok&&!RPX.dead)shadow(RPX.x,RPX.y,8);
  const L=[];
  for(const b of room.ob)L.push([b.x+b.y+b.s,()=>isoBox(b.x,b.y,b.s,b.h,mix(Z.f2,Z.c,.25),mix(Z.f,'#000000',.4),mix(Z.f2,'#000000',.2),mix(Z.c,'#000000',.2),Z.c)]);
  for(const b of room.bp)L.push([b.x+b.y,()=>isoBox(b.x,b.y,b.s,b.h,'#2c2c3a','#15151e','#1e1e2a',Z.c+'88')]);
  for(const e of E){if(e.dead&&!e.boss)continue;if(e.boss&&e.dead&&!(e.revT>0)&&Math.floor(gt*20)%2)continue;L.push([e.x+e.y,()=>drawE(e)])}
  if(P)L.push([P.x+P.y,drawPlayer]);
+ if(RPX&&RPX.ok)L.push([RPX.x+RPX.y,drawRemote]);
  for(const u of PU)L.push([u.x+u.y,()=>{const q=pj(u.x,u.y,u.alt+Math.sin(gt*6+u.x)*1.5);px(q[0]-4,q[1]-8,8,7,'#000');px(q[0]-3,q[1]-8,3,3,'#ff4d6d');px(q[0]+1,q[1]-8,3,3,'#ff4d6d');px(q[0]-3,q[1]-6,7,3,'#ff4d6d');px(q[0]-2,q[1]-3,5,2,'#ff4d6d');px(q[0]-3,q[1]-8,1,1,'#fff')}]);
  if(room.sw){const sw=room.sw;L.push([sw.x+sw.y,()=>{const q=pj(sw.x,sw.y),bb=Math.round(Math.sin(gt*6)*2);isoBox(sw.x,sw.y,8,14,'#4a5168','#1c1f29','#2a3042','#c7d2fe');px(q[0]-2,q[1]-20+(Math.floor(gt*4)%2)*3,4,5,'#ff2a2a');txt('COLD REBOOT',q[0],q[1]-34+bb,'#c7d2fe',5);g.globalAlpha=.3+.2*Math.sin(gt*8);isoRing(sw.x,sw.y,20,'#c7d2fe',1);g.globalAlpha=1}])}
  if(room.bk){const k=room.bk;L.push([k.x+k.y,()=>{const q=pj(k.x,k.y),bb=Math.round(Math.sin(gt*5)*2);px(q[0]-8,q[1]-22+bb,16,16,'#000');px(q[0]-7,q[1]-21+bb,14,14,'#2563eb');px(q[0]-4,q[1]-21+bb,8,5,'#c9d2e6');px(q[0]-5,q[1]-13+bb,10,6,'#e9eef7');txt('BACKUP',q[0],q[1]-30+bb,'#7dd3fc',5);g.globalAlpha=.3+.2*Math.sin(gt*8);isoRing(k.x,k.y,16,'#7dd3fc',1);g.globalAlpha=1}])}
@@ -1351,8 +1368,8 @@ function update(dt){
  updRoom(dt);updPlayer(dt);
  for(const e of E)updE(e,dt);
  E=E.filter(e=>!e.dead||e.boss);updSQ(dt);updPR(dt);updHZ(dt);updPU(dt);updFX(dt);vfxUpd(dt);
- let tx=P.x+P.ax*10,ty=P.y+P.ay*10;if(room.state=='bossdie'){const d=room.dieAt||room.boss;tx=lerp(tx,d.x,.5);ty=lerp(ty,d.y,.5)}const ck=Math.min(1,dt*12);cam.x+=(tx-cam.x)*ck;cam.y+=(ty-cam.y)*ck;
- if(P.dead&&P.dT>1.5&&state=='play')endRun(false);
+ let tx=P.x+P.ax*10,ty=P.y+P.ay*10;if(P.dead&&coopAlive()){tx=RPX.x;ty=RPX.y}if(room.state=='bossdie'){const d=room.dieAt||room.boss;tx=lerp(tx,d.x,.5);ty=lerp(ty,d.y,.5)}const ck=Math.min(1,dt*12);cam.x+=(tx-cam.x)*ck;cam.y+=(ty-cam.y)*ck;
+ if(P.dead&&P.dT>1.5&&state=='play'&&!coopAlive())endRun(false);
  tutUpd()}
 
 /* ================= cutscenes ================= */
@@ -1754,7 +1771,7 @@ const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart
 
 function showTitle(){cdxOn=false;
  state='title';modal='menu';menuZ=0;menuHero=selCh;musOn=true;mMode=0;mZ=0;$('hud').hidden=true;$('cine').hidden=true;$('tip').hidden=true;room=null;E=[];PR=[];HZ=[];PT=[];DN=[];PU=[];SQ=[];cine=null;
- showOv('<div class="logo"><small>DEBUGGER PROTOCOL</small><h1>KERNEL<br>ABYSS</h1><h2>LEGENDS</h2></div><div class="menu"><button class="btn pri" data-go="select">เริ่มรันใหม่ ▶</button><button class="btn" data-go="ups">อัปเกรดถาวร <em>◈ '+SAVE.cores+'</em></button><button class="btn" data-go="codex">สารานุกรมไวรัส <em>'+codexN()+'/10</em></button><button class="btn" data-go="how">วิธีเล่น</button><button class="btn" data-go="story">ดูฉากเปิดเกม</button><button class="btn" data-go="mute">เสียง: '+(muted?'ปิด':'เปิด')+'</button></div><div class="ctl"><span>'+kc('W A S D')+' เดิน</span><span>'+kc('Q')+kc('E')+' สกิล</span><span>'+kc('J')+' โจมตี</span><span>'+kc('Space')+' แดช</span></div><div class="foot">BEST ROOM '+SAVE.best+'/20 · CLEARS '+SAVE.wins+' · RUNS '+SAVE.runs+'</div>','title clear');
+ showOv('<div class="logo"><small>DEBUGGER PROTOCOL</small><h1>KERNEL<br>ABYSS</h1><h2>LEGENDS</h2></div><div class="menu"><button class="btn pri" data-go="select">เริ่มรันใหม่ ▶</button><button class="btn" data-go="online">เล่นออนไลน์ 2 คน</button><button class="btn" data-go="board">ตารางคะแนน</button><button class="btn" data-go="ups">อัปเกรดถาวร <em>◈ '+SAVE.cores+'</em></button><button class="btn" data-go="codex">สารานุกรมไวรัส <em>'+codexN()+'/10</em></button><button class="btn" data-go="how">วิธีเล่น</button><button class="btn" data-go="story">ดูฉากเปิดเกม</button><button class="btn" data-go="mute">เสียง: '+(muted?'ปิด':'เปิด')+'</button></div><div class="ctl"><span>'+kc('W A S D')+' เดิน</span><span>'+kc('Q')+kc('E')+' สกิล</span><span>'+kc('J')+' โจมตี</span><span>'+kc('Space')+' แดช</span></div><div class="foot">BEST ROOM '+SAVE.best+'/20 · CLEARS '+SAVE.wins+' · RUNS '+SAVE.runs+'</div>','title clear');
  onKey=c=>{if(c=='Enter'||c=='Space'){GO.select();return true}}}
 GO.title=showTitle;
 GO.mute=()=>{setMute(!muted);syncMuteLbl()};
@@ -1880,7 +1897,7 @@ GO.pick=i=>{const r=pickList&&pickList[+i];if(!r)return;giveRelic(r.id,r.tier);i
 function showEnd(win,cores){
  modal='end';$('hud').hidden=true;$('tip').hidden=true;hideCine();
  const rooms=run.idx+(win?1:0);
- showOv('<div class="pn end '+(win?'win':'lose')+'"><h3>'+(win?'กู้ระบบสำเร็จ!':'ระบบล่ม')+'</h3><p>'+(win?'ดีบักเกอร์เอาชนะไวรัสทั้ง 10 สายพันธุ์ ระบบกลับมาเสถียรอีกครั้ง':'ดีบักเกอร์ถูกกำจัดในโซน '+(run.z+1)+' ลองใหม่ด้วยเรลิกชุดอื่น')+'</p><div class="sts"><span>ห้องที่ผ่าน<b>'+rooms+'/20</b></span><span>กำจัดไวรัส<b>'+run.kills+'</b></span><span>บอสที่โค่น<b>'+run.bosses+'/10</b></span><span>ตอบถูก/ผิด<b>'+run.right+'/'+run.wrong+'</b></span><span>เวลา<b>'+mmss(run.time)+'</b></span><span>เลือดที่เสีย<b>'+run.dmgTaken+'</b></span></div>'+(win?LESSON:'')+'<p>ได้รับคอร์ <b>◈ '+cores+'</b> (รวม '+SAVE.cores+')</p><div class="row"><button class="btn pri" data-go="again">เล่นอีกครั้ง</button><button class="btn" data-go="title">หน้าหลัก</button></div></div>');
+ showOv('<div class="pn end '+(win?'win':'lose')+'"><h3>'+(win?'กู้ระบบสำเร็จ!':'ระบบล่ม')+'</h3><p>'+(win?'ดีบักเกอร์เอาชนะไวรัสทั้ง 10 สายพันธุ์ ระบบกลับมาเสถียรอีกครั้ง':'ดีบักเกอร์ถูกกำจัดในโซน '+(run.z+1)+' ลองใหม่ด้วยเรลิกชุดอื่น')+'</p><div class="sts"><span>ห้องที่ผ่าน<b>'+rooms+'/20</b></span><span>กำจัดไวรัส<b>'+run.kills+'</b></span><span>บอสที่โค่น<b>'+run.bosses+'/10</b></span><span>ตอบถูก/ผิด<b>'+run.right+'/'+run.wrong+'</b></span><span>เวลา<b>'+mmss(run.time)+'</b></span><span>เลือดที่เสีย<b>'+run.dmgTaken+'</b></span></div>'+(win?LESSON:'')+scoreHtml()+'<p>ได้รับคอร์ <b>◈ '+cores+'</b> (รวม '+SAVE.cores+')</p><div class="row"><button class="btn pri" data-go="again">เล่นอีกครั้ง</button><button class="btn" data-go="title">หน้าหลัก</button></div></div>');
  onKey=c=>{if(c=='Enter'||c=='Space'){GO.again();return true}}}
 GO.again=()=>{const c=P.ci;startRun(c)};
 
@@ -1961,6 +1978,316 @@ GO.devClose=()=>{if(state=='play'&&run){hideOv();modal=null;paused=false;for(con
 addEventListener('keydown',e=>{if(e.code=='F2'&&!e.repeat&&!CS){e.preventDefault();if(modal=='menu'&&ov.querySelector('.devp'))GO.devClose();else{if(state=='play'&&!modal)paused=true;showDev()}}});
 ov.addEventListener('click',e=>{if(!e.target.closest('.logo'))return;const n=performance.now();DEV.taps=n-DEV.tapT<700?DEV.taps+1:1;DEV.tapT=n;if(DEV.taps>=5){DEV.taps=0;showDev()}});
 
+/* ================= player name · score · scoreboard ================= */
+/* Each run asks for a name, computes a score at the end and saves it.
+   Online: artifact db  scores/<uid>  {players:{<key>:{name,cls,best,runs,last,win,at}}}
+           plus every run in scores/<uid>/runs/<auto>.  Offline: localStorage only. */
+const SC={name:'',cls:'',db:null,uid:null,dl:null,st:'wait',q:Promise.resolve(),local:[],last:null};
+const SCK='kalScores1';
+const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cleanTxt=(s,n)=>String(s||'').replace(/[\u0000-\u001f\u007f​-‏‪-‮⁠-⁯﻿]/g,'').replace(/\s+/g,' ').trim().slice(0,n);
+function scLoad(){try{const o=JSON.parse(localStorage.getItem(SCK)||'{}');SC.name=o.name||'';SC.cls=o.cls||'';SC.local=Array.isArray(o.local)?o.local:[]}catch(e){}}
+function scPut(){try{localStorage.setItem(SCK,JSON.stringify({name:SC.name,cls:SC.cls,local:SC.local.slice(-300)}))}catch(e){}}
+function pkey(n,c){let h=2166136261;const s=(n.toLowerCase()+'|'+c.toLowerCase());for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 'p'+(h>>>0).toString(36)}
+async function scoreInit(){
+ scLoad();
+ const C=window.claude;if(!C||!C.use){SC.st='off';return}
+ try{
+  const [db,user,dl]=await Promise.all([C.use('db'),C.use('user'),C.use('downloads').catch(()=>null)]);
+  SC.dl=dl||null;
+  if(!db||!user){SC.st='off';return}
+  const id=await user.id().catch(()=>null);
+  if(!id){SC.st='off';return}
+  SC.db=db;SC.uid=id;SC.st='on'}
+ catch(e){SC.st='off'}}
+function scStatusTxt(){
+ if(SC.st=='on')return '<span class="ok">● เชื่อมฐานข้อมูลออนไลน์แล้ว คะแนนจะขึ้นตารางของทั้งห้อง</span>';
+ if(SC.st=='wait')return '<span>● กำลังเชื่อมฐานข้อมูล...</span>';
+ if(SC.st=='ro')return '<span class="no">● บัญชีนี้ไม่มีสิทธิ์บันทึก (ต้องเป็นผู้ร่วมแก้ไข) คะแนนเก็บไว้ในเครื่องนี้</span>';
+ return '<span class="no">● ออฟไลน์: คะแนนเก็บไว้ในเครื่องนี้เท่านั้น (เข้าสู่ระบบ claude.ai เพื่อขึ้นตารางรวม)</span>'}
+
+/* ---------- score ---------- */
+function calcScore(win){
+ const rooms=run.idx+(win?1:0),parts=[['กำจัดไวรัส',run.kills,10],['ห้องที่ผ่าน',rooms,150],['บอสที่โค่น',run.bosses,600],['ตอบควิซถูก',run.right,100]];
+ let s=parts.reduce((a,p)=>a+p[1]*p[2],0),bonus=0;if(win)bonus=3000+Math.max(0,Math.round((1800-run.time)*2));
+ return{score:s+bonus,parts,bonus,rooms}}
+function scoreHtml(){
+ const r=SC.last;if(!r)return '';
+ return '<div class="scb"><div class="scl"><small>ผู้เล่น</small><b>'+escH(r.name)+'</b>'+(r.cls?'<small>'+escH(r.cls)+'</small>':'')+(r.coop?'<small>เล่นคู่กับ '+escH(r.coop)+'</small>':'')+'</div><div class="scn"><small>คะแนน</small><b>'+r.score.toLocaleString('en-US')+'</b>'+(r.best?'<em>สถิติใหม่!</em>':'')+'</div><div class="scp">'+r.parts.map(p=>'<span>'+p[0]+' '+p[1]+' × '+p[2]+'</span>').join('')+(r.bonus?'<span>โบนัสกู้ระบบสำเร็จ +'+r.bonus+'</span>':'')+'</div><div class="scs" id="scs">'+(SC.st=='on'?'กำลังบันทึกคะแนน...':scStatusTxt())+'</div></div>'}
+function scoreSubmit(win){
+ const c=calcScore(win),rec={name:SC.name||'ไม่ระบุชื่อ',cls:SC.cls||'',score:c.score,hero:CH[P.ci].n,rooms:c.rooms,kills:run.kills,bosses:run.bosses,right:run.right,wrong:run.wrong,time:Math.round(run.time),win:win?1:0,coop:(typeof NET!='undefined'&&NET.on&&NET.pname)?NET.pname:'',at:Date.now()};
+ const prevBest=SC.local.filter(r=>r.name==rec.name&&r.cls==rec.cls).reduce((a,r)=>Math.max(a,r.score),0);
+ SC.local.push(rec);scPut();
+ SC.last=Object.assign({},rec,{parts:c.parts,bonus:c.bonus,best:c.score>prevBest&&c.score>0});
+ if(SC.st=='on')SC.q=SC.q.then(()=>scSave(rec)).then(()=>scMsg('<span class="ok">✔ บันทึกคะแนนลงฐานข้อมูลแล้ว</span>'),e=>{if(e&&(e.code=='not_granted'||e.code=='permission_denied'||e.code=='not_permitted')){SC.st='ro';scMsg(scStatusTxt())}else scMsg('<span class="no">บันทึกออนไลน์ไม่สำเร็จ ('+escH(e&&e.code||'error')+') คะแนนยังอยู่ในเครื่องนี้</span>')})}
+function scMsg(h){const e=document.getElementById('scs');if(e)e.innerHTML=h}
+async function scSave(rec){
+ const db=SC.db,ref=db.doc('scores/'+SC.uid);
+ await db.collection('scores/'+SC.uid+'/runs').add(rec);
+ const snap=await ref.get(),d=snap.exists?(snap.data()||{}):{},pl=Object.assign({},d.players||{}),k=pkey(rec.name,rec.cls),o=pl[k]||{name:rec.name,cls:rec.cls,best:0,runs:0,wins:0};
+ pl[k]={name:rec.name,cls:rec.cls,best:Math.max(o.best||0,rec.score),runs:(o.runs||0)+1,wins:(o.wins||0)+rec.win,last:rec.score,hero:rec.hero,at:rec.at};
+ await ref.set({players:pl,at:rec.at})}
+
+/* ---------- name prompt (every new run) ---------- */
+let nmCb=null;
+function askName(cb,sub){
+ nmCb=cb;modal='menu';
+ showOv('<div class="pn nmp"><small class="k">ลงชื่อก่อนเริ่มเล่น · คะแนนจะบันทึกด้วยชื่อนี้</small><h3>ใครกำลังเล่นอยู่?</h3>'+(sub?'<p>'+sub+'</p>':'')+
+  '<label>ชื่อ-นามสกุล หรือชื่อเล่น<input id="nmN" maxlength="40" autocomplete="off" spellcheck="false" value="'+escH(SC.name)+'"></label>'+
+  '<label>ชั้น / ห้อง / เลขที่ <small>(ไม่บังคับ)</small><input id="nmC" maxlength="24" autocomplete="off" spellcheck="false" placeholder="เช่น ปวช.2/1 เลขที่ 12" value="'+escH(SC.cls)+'"></label>'+
+  '<p class="nmw" id="nmW">'+scStatusTxt()+'</p><div class="row"><button class="btn" data-go="nmBack">กลับ</button><button class="btn pri" data-go="nmOk">เริ่มเล่น ▶</button></div></div>');
+ const n=$('nmN'),c=$('nmC');
+ for(const el of[n,c])el.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();if(el===n&&!c.value)c.focus();else GO.nmOk()}else if(e.key=='Escape')GO.nmBack()});
+ setTimeout(()=>{try{n.focus();n.select()}catch(e){}},30);
+ onKey=c=>{if(c=='Escape'){GO.nmBack();return true}}}
+GO.nmOk=()=>{
+ const n=cleanTxt($('nmN').value,40),c=cleanTxt($('nmC').value,24);
+ if(!n){const w=$('nmW');w.innerHTML='<span class="no">กรุณาพิมพ์ชื่อก่อนเริ่มเล่น</span>';$('nmN').focus();sfx('warn');return}
+ SC.name=n;SC.cls=c;scPut();const f=nmCb;nmCb=null;if(f)f()};
+GO.nmBack=()=>{nmCb=null;showTitle()};
+
+/* ---------- scoreboard ---------- */
+let sbRows=[],sbTab='all';
+function showBoard(){
+ modal='menu';sbTab=sbTab||'all';
+ showOv('<div class="pn sbp"><h3>ตารางคะแนน</h3><div class="row sbt"><button class="btn'+(sbTab=='all'?' pri':'')+'" data-go="sbTab" data-arg="all">ทั้งห้อง (ออนไลน์)</button><button class="btn'+(sbTab=='me'?' pri':'')+'" data-go="sbTab" data-arg="me">ในเครื่องนี้</button></div><div class="sbw" id="sbw"><p>กำลังโหลด...</p></div><p class="nmw">'+scStatusTxt()+'</p><div class="row"><button class="btn" id="sbcsv" data-go="sbCsv" hidden>ดาวน์โหลด CSV</button><button class="btn pri" data-go="title">กลับ</button></div></div>');
+ onKey=c=>{if(c=='Escape'){showTitle();return true}};
+ sbLoad()}
+GO.board=showBoard;
+GO.sbTab=t=>{sbTab=t;showBoard()};
+const fmtT=t=>{try{const d=new Date(t);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+function sbTable(rows,cols){
+ if(!rows.length)return '<p>ยังไม่มีคะแนน ลองเล่นสักรอบ!</p>';
+ return '<table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr'+(r.name==SC.name&&(r.cls||'')==SC.cls?' class="me"':'')+'>'+cols.map(c=>'<td>'+c[1](r,i)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+async function sbLoad(){
+ const w=$('sbw');if(!w)return;
+ if(sbTab=='me'){
+  const best={};for(const r of SC.local){const k=r.name+'|'+(r.cls||'');const o=best[k]||(best[k]={name:r.name,cls:r.cls||'',best:0,runs:0,wins:0,at:0});o.best=Math.max(o.best,r.score);o.runs++;o.wins+=r.win?1:0;o.at=Math.max(o.at,r.at)}
+  sbRows=Object.values(best).sort((a,b)=>b.best-a.best);w.innerHTML=sbTable(sbRows,SB_COLS);sbCsvBtn();return}
+ if(SC.st!='on'&&SC.st!='ro'){w.innerHTML='<p>ตารางรวมทั้งห้องต้องเปิดเกมผ่านลิงก์ claude.ai และเข้าสู่ระบบ ตอนนี้ดูคะแนนได้ที่แท็บ "ในเครื่องนี้"</p>';return}
+ let timer=setTimeout(()=>{const x=$('sbw');if(x&&/กำลังโหลด/.test(x.textContent))x.innerHTML='<p>ยังติดต่อฐานข้อมูลไม่ได้ ลองใหม่อีกครั้งภายหลัง</p>'},10000);
+ try{
+  const snap=await SC.db.collection('scores').get();clearTimeout(timer);
+  const rows=[];for(const d of snap.docs){const dd=d.data()||{},pl=dd.players||{};for(const k in pl){const p=pl[k];if(!p||typeof p.best!='number')continue;rows.push({name:cleanTxt(p.name,40)||'?',cls:cleanTxt(p.cls,24),best:p.best|0,runs:p.runs|0,wins:p.wins|0,last:p.last|0,hero:cleanTxt(p.hero,20),at:+p.at||0})}}
+  sbRows=rows.sort((a,b)=>b.best-a.best||a.at-b.at);
+  const x=$('sbw');if(x&&sbTab=='all'){x.innerHTML=sbTable(sbRows,SB_COLS);sbCsvBtn()}}
+ catch(e){clearTimeout(timer);const x=$('sbw');if(x)x.innerHTML='<p>โหลดตารางคะแนนไม่สำเร็จ ('+escH(e&&e.code||'error')+')</p>'}}
+const SB_COLS=[['#',(r,i)=>i<3?['🥇','🥈','🥉'][i]:i+1],['ชื่อ',r=>escH(r.name)],['ชั้น/เลขที่',r=>escH(r.cls||'-')],['คะแนนสูงสุด',r=>'<b>'+r.best.toLocaleString('en-US')+'</b>'],['เล่น',r=>r.runs+' รอบ'],['ชนะ',r=>r.wins],['ล่าสุด',r=>fmtT(r.at)]];
+function sbCsvBtn(){const b=$('sbcsv');if(b)b.hidden=!(SC.dl&&sbRows.length)}
+GO.sbCsv=async()=>{
+ if(!SC.dl)return;const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const csv='﻿'+['อันดับ,ชื่อ,ชั้น/เลขที่,คะแนนสูงสุด,จำนวนรอบ,ชนะ,เล่นล่าสุด'].concat(sbRows.map((r,i)=>[i+1,q(r.name),q(r.cls),r.best,r.runs,r.wins,q(fmtT(r.at))].join(','))).join('\r\n');
+ try{await SC.dl.save({filename:'kernel-abyss-scores.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){toast('ดาวน์โหลดไม่สำเร็จ','')}};
+
+/* ================= online co-op (2 players) ================= */
+/* Host-authoritative: the host runs the whole world and shares it through
+   presence (room + enemies, ~12/s) and the 'pz' topic (projectiles + hazards).
+   The guest plays its own hero, sends hits ('hit'), and receives melee hits ('hurt').
+   Uses the artifact room capability: join('kal-<code>'). */
+const NET={rm:null,room0:null,role:null,code:'',on:0,allow:0,me:'',gp:'',runId:0,gRun:0,hits:[],tH:0,tP:0,tZ:0,goneT:0,gone:0,st:'idle',err:'',hp:null,lbKey:''};
+let RPX=null,NID=0;
+const nid=o=>o.nid||(o.nid=++NID);
+const r1=v=>typeof v=='number'?(isFinite(v)?Math.round(v*10)/10:0):v===true?1:v===false?0:typeof v=='string'?v:0;
+const EF=['nid','type','x','y','alt','jz','face','fl','s','st','t','h','w','r','el','burn','spawnT','life','fly','hp','mhp','dead','hide','boss'];
+const BF=['z','cast','fade','form','frz','ghost','hurt','open','p2','part','rear','revT','stunB','tel','vx','vy','atk','atkT','hov'];
+const QF=['x','y','alt','vx','vy','r','kind','col','face','life','t','own','dmg','pierce','home','lob','sx','sy','tx','ty','ft','qid'];
+const HF=['k','x','y','r','x0','y0','x1','y1','a','len','w','r0','sp','th','d','dur','t','dmg','pool','col','tel','vis','hid'];
+const PF=['ci','x','y','alt','face','ax','ay','st','stT','step','t','vx','vy','fw','dead','dT','inv','fl','hp','mhp','on'];
+const ALLHIT={has:()=>true,add(){}};
+const coopLive=()=>NET.on&&RPX&&RPX.ok&&!NET.gone;
+const coopAlive=()=>coopLive()&&!RPX.dead;
+const nPres=p=>{if(NET.rm)NET.rm.presence(p).catch(()=>{})};
+const nEmit=(t,d)=>{if(NET.rm)NET.rm.emit(t,d).catch(()=>{})};
+
+/* ---------- connection & lobby ---------- */
+async function netRoom0(){
+ if(NET.room0!==null)return NET.room0;
+ const C=window.claude;NET.room0=(C&&C.use)?(await C.use('room').catch(()=>null))||false:false;return NET.room0}
+async function netJoin(code,role){
+ NET.st='join';NET.err='';showLobby();
+ const r0=await netRoom0();
+ if(!r0){NET.st='idle';NET.err='โหมดออนไลน์ใช้ได้เมื่อเปิดเกมผ่านลิงก์ claude.ai และเข้าสู่ระบบแล้วเท่านั้น';showLobby();return}
+ try{
+  const rm=await r0.join('kal-'+code.toLowerCase());
+  NET.rm=rm;NET.code=code;NET.role=role;NET.st='in';NET.gp='';NET.on=0;NET.gRun=0;
+  rm.onPeers(()=>{if(modal=='lobby')showLobby()},e=>{NET.err='การเชื่อมต่อหลุด ('+e.code+')';netDrop()});
+  rm.on('hit',m=>{if(!m.isMe&&NET.role=='h')netHits(m.data)});
+  rm.on('hurt',m=>{if(!m.isMe&&NET.role=='g')netHurt(m.data)});
+  rm.on('pz',m=>{if(!m.isMe&&NET.role=='g')netPz(m.data)});
+  if(role=='h')nPres({rmp:null,w:null,pl:null});lbPres(1);showLobby()}
+ catch(e){NET.st='idle';NET.err=e&&e.code=='not_permitted'?'บัญชีนี้ใช้ห้องออนไลน์ไม่ได้ (ต้องได้รับสิทธิ์ผู้ร่วมแก้ไขของเกมนี้)':'เข้าห้องไม่สำเร็จ ('+escH(e&&e.code||'error')+') ลองใหม่อีกครั้ง';showLobby()}}
+function netDrop(){const r=NET.rm;NET.rm=null;NET.on=0;NET.role=null;NET.st='idle';RPX=null;if(r)r.leave().catch(()=>{})}
+function lbPres(force){
+ if(!NET.rm)return;const lb={n:SC.name||'ผู้เล่น',c:SC.cls||'',ci:selCh,role:NET.role,gp:NET.gp||''},k=JSON.stringify(lb);
+ if(!force&&k===NET.lbKey)return;NET.lbKey=k;nPres({lb})}
+function myPeer(){if(!NET.rm)return '';const m=NET.rm.peers().find(p=>p.isMe&&p.sameTab);return m?m.peer:''}
+function partner(){
+ if(!NET.rm)return null;const ps=NET.rm.peers().filter(p=>!p.isMe&&p.presence&&p.presence.lb);
+ if(NET.role=='h'){const gs=ps.filter(p=>p.presence.lb.role=='g');let g=gs.find(p=>p.peer===NET.gp);if(!g&&gs.length&&!NET.on){g=gs.sort((a,b)=>a.updatedAt-b.updatedAt)[0];NET.gp=g.peer;lbPres()}return g||null}
+ return ps.find(p=>p.presence.lb.role=='h')||null}
+function showLobby(){
+ modal='lobby';const p=NET.st=='in'?partner():null,lb=p&&p.presence.lb,full=NET.role=='g'&&lb&&lb.gp&&lb.gp!==myPeer();
+ const hero=CH.map((c,i)=>'<button class="btn'+(selCh==i?' pri':'')+'" data-go="lbHero" data-arg="'+i+'">'+c.n+'</button>').join('');
+ let body;
+ if(NET.st=='join')body='<p>กำลังเข้าห้อง...</p>';
+ else if(NET.st!='in')body='<p>เล่นด้วยกัน 2 คนผ่านอินเทอร์เน็ต คนหนึ่งสร้างห้องแล้วบอกรหัส 4 ตัวให้อีกคนพิมพ์เข้าร่วม</p><div class="row"><button class="btn pri" data-go="lbNew">สร้างห้องใหม่</button></div><div class="row lbj"><input id="lbC" maxlength="4" placeholder="รหัสห้อง" autocomplete="off" spellcheck="false"><button class="btn" data-go="lbJoin">เข้าร่วม</button></div>';
+ else{
+  const me='<div class="lbp me"><small>คุณ · '+(NET.role=='h'?'โฮสต์':'ผู้เข้าร่วม')+'</small><b>'+escH(SC.name)+'</b><span>'+CH[selCh].n+'</span></div>';
+  const ot=lb?'<div class="lbp"><small>'+(lb.role=='h'?'โฮสต์':'ผู้เข้าร่วม')+'</small><b>'+escH(cleanTxt(lb.n,40))+'</b><span>'+(CH[lb.ci|0]||CH[0]).n+'</span></div>':'<div class="lbp off"><small>รอเพื่อน...</small><b>—</b><span>ให้เพื่อนกด "เข้าร่วม" แล้วพิมพ์รหัส</span></div>';
+  body='<div class="lbcode"><small>รหัสห้อง</small><b>'+escH(NET.code)+'</b></div><div class="lbps">'+me+ot+'</div>'+
+   (full?'<p class="no">ห้องนี้มีผู้เล่นครบ 2 คนแล้ว</p>':NET.role=='h'?'<div class="row"><button class="btn pri" data-go="lbStart"'+(lb?'':' disabled')+'>เริ่มเกม ▶</button></div>':'<p>'+(lb?'พร้อมแล้ว รอโฮสต์กดเริ่มเกม...':'ยังไม่พบโฮสต์ในห้องนี้ ตรวจรหัสอีกครั้ง')+'</p>')}
+ showOv('<div class="pn lbp0"><small class="k">ONLINE CO-OP · 2 PLAYERS</small><h3>เล่นออนไลน์ 2 คน</h3><h5>ตัวละครของคุณ</h5><div class="row dr">'+hero+'</div>'+body+(NET.err?'<p class="no">'+NET.err+'</p>':'')+'<p class="nmw">ผู้เล่นทั้งสองต้องเปิดเกมจากลิงก์เดียวกันบน claude.ai และเข้าสู่ระบบ</p><div class="row"><button class="btn" data-go="lbLeave">'+(NET.st=='in'?'ออกจากห้อง':'กลับ')+'</button></div></div>');
+ const ci=$('lbC');if(ci){ci.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();GO.lbJoin()}});setTimeout(()=>{try{ci.focus()}catch(e){}},30)}
+ onKey=c=>{if(c=='Escape'){GO.lbLeave();return true}}}
+GO.online=()=>askName(()=>showLobby());
+GO.lbHero=i=>{selCh=+i;lbPres();showLobby()};
+GO.lbNew=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];netJoin(c,'h')};
+GO.lbJoin=()=>{const v=(($('lbC')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!=4){NET.err='รหัสห้องต้องมี 4 ตัว';showLobby();return}NET.err='';netJoin(v,'g')};
+GO.lbLeave=()=>{if(NET.rm)netDrop();NET.err='';showTitle()};
+GO.lbStart=()=>{if(NET.role!='h'||!partner())return;NET.on=1;NET.runId=1+Math.floor(Math.random()*1e8);SAVE.intro=1;startRun(selCh);tut=null};
+
+/* ---------- presence packets ---------- */
+function plPack(){const o={};for(const k of PF)o[k]=r1(P[k]);o.ri=run.idx;o.hb=Math.floor(performance.now()/500);o.ex=NET.ex|0;return o}
+function setRPX(pl,fresh){
+ if(!RPX)RPX={lock:{},rel:{},order:[],hits:new Set(),pinv:0,en:0};
+ for(const k of PF)RPX[k]=pl[k];RPX.ri=pl.ri;RPX.ex=pl.ex;
+ const C=CH[RPX.ci|0]||CH[0];RPX.ci=CH.indexOf(C);RPX.cfg=C.st[RPX.step|0]||C.st[0];
+ RPX.ok=fresh&&state=='play'&&room&&pl.ri===run.idx}
+function wPack(){
+ const els=[],ref=RPX&&RPX.ok?RPX:P;let size=0;
+ const list=E.filter(e=>!(e.dead&&!e.boss)).sort((a,b)=>(b.boss|0)-(a.boss|0)||Math.hypot(a.x-ref.x,a.y-ref.y)-Math.hypot(b.x-ref.x,b.y-ref.y));
+ for(const e of list){nid(e);const a=EF.map(k=>r1(e[k]));if(e.boss){a.push(BF.map(k=>r1(e[k])));a.push((e.trail||[]).slice(-6).map(t=>[r1(t.x),r1(t.y),r1(t.a)]))}
+  const s=JSON.stringify(a).length;if(size+s>2600)break;size+=s;els.push(a)}
+ const rb=room.boss,tw=room.twins;
+ return{ri:run.idx,rs:room.state,dr:room.door?1:0,dk:r1(room.dark||0),sw:room.sw?[r1(room.sw.x),r1(room.sw.y)]:0,bm:rb?nid(rb):0,tw:tw?tw.map(nid):0,dz:room.dieAt?nid(room.dieAt):0,k:run.kills,b:run.bosses,e:els,end:state=='end'?1:0,q:NET.q=(NET.q|0)+1}}
+function rmPack(){return{run:NET.runId,ri:run.idx,ob:room.ob.map(o=>[r1(o.x),r1(o.y),r1(o.s),r1(o.h)]),ex:[room.exit.x,room.exit.y]}}
+function pzPack(){
+ const ref=RPX||P,p=[],h=[];let size=0;
+ const pr=PR.slice().sort((a,b)=>Math.hypot(a.x-ref.x,a.y-ref.y)-Math.hypot(b.x-ref.x,b.y-ref.y));
+ for(const z of HZ){if(!z.hid)z.hid=++NID;const o={};for(const k of HF)if(z[k]!=null&&z[k]!==false)o[k]=r1(z[k]);const s=JSON.stringify(o).length;if(size+s>1500)break;size+=s;h.push(o)}
+ for(const q of pr){if(q.dead)continue;if(!q.qid)q.qid=++NID;const a=QF.map(k=>k=='own'?(q.own=='e'?1:0):r1(q[k]));const s=JSON.stringify(a).length;if(size+s>3500)break;size+=s;p.push(a)}
+ return{ri:run.idx,p,h}}
+
+/* ---------- guest: apply host world ---------- */
+const GOK={fight:1,boss:1,clear:1,reward:1,open:1};
+function netWorld(w){
+ if(!w||w.ri!==run.idx||!room||w.q===NET.lastQ)return;NET.lastQ=w.q;
+ run.kills=w.k|0;run.bosses=w.b|0;room.door=!!w.dr;room.dark=w.dk||0;room.sw=w.sw?{x:w.sw[0],y:w.sw[1]}:null;
+ if(!GOK[room.state])return;
+ const old=NET.emap||new Map(),nm=new Map(),ne=[];
+ for(const a of w.e||[]){const id=a[0];let o=old.get(id),fresh=!o;if(!o)o={};
+  EF.forEach((k,i)=>{if(k=='x'||k=='y')return;o[k]=a[i]});
+  const x=a[2],y=a[3];if(fresh){o.x=x;o.y=y}o.tx=x;o.ty=y;
+  if(o.boss&&a[EF.length]){BF.forEach((k,i)=>o[k]=a[EF.length][i]);o.trail=(a[EF.length+1]||[]).map(t=>({x:t[0],y:t[1],a:t[2]}))}
+  o.dead=!!o.dead;o.hide=!!o.hide;o.fly=!!o.fly;o.el=o.el||0;nm.set(id,o);ne.push(o)}
+ NET.emap=nm;E=ne;room.boss=nm.get(w.bm)||(room.type=='boss'?room.boss:null);room.twins=w.tw?w.tw.map(i=>nm.get(i)).filter(Boolean):null;if(room.twins&&!room.twins.length)room.twins=null;
+ NET.dz=nm.get(w.dz)||null}
+function netPz(d){
+ if(NET.role!='g'||!NET.on||state!='play'||!room||!d||d.ri!==run.idx||!GOK[room.state]||room.state=='clear'||room.state=='reward'||room.state=='open')return;
+ const oq=new Map(PR.filter(q=>q.rem).map(q=>[q.qid,q])),oh=new Map(HZ.filter(h=>h.rem).map(h=>[h.hid,h]));
+ const np=(d.p||[]).map(a=>{const q={rem:1,hits:ALLHIT,dead:0};QF.forEach((k,i)=>q[k]=a[i]);q.own=a[11]?'e':'p';if(!q.lob)delete q.lob;if(!q.home)delete q.home;const o=oq.get(q.qid);if(o&&o.hitP)q.hitP=1;return q});
+ const nh=(d.h||[]).map(o=>{const h=Object.assign({rem:1},o);const p=oh.get(h.hid);if(p){h.hp=p.hp;h.tk=p.tk}return h});
+ PR=np.concat(PR.filter(q=>!q.rem));HZ=nh.concat(HZ.filter(h=>!h.rem))}
+function netHurt(d){if(!NET.on||state!='play'||!P||P.dead||!d||d.ri!==run.idx)return;const o=d.dot?{dot:1}:{};_hurtP(d.d|0,d.x!=null?{x:d.x,y:d.y}:null,o)}
+function applyRoom(rm){NET.allow=1;try{startRoom(rm.ri)}finally{NET.allow=0}room.ob=(rm.ob||[]).map(a=>({x:a[0],y:a[1],s:a[2],h:a[3]}));if(rm.ex)room.exit={x:rm.ex[0],y:rm.ex[1]};NET.emap=new Map()}
+
+/* ---------- host: apply guest hits ---------- */
+function netHits(d){
+ if(!NET.on||state!='play'||!room||!d||d.ri!==run.idx)return;
+ const ohs=hs,osh=shake;
+ for(const h of (d.h||[]).slice(0,80)){const e=E.find(x=>x.nid===h[0]);if(!e||e.dead||e.hide)continue;const dmg=Math.max(1,Math.min(9999,h[1]|0));
+  _dealE(e,dmg,!!h[2],{ang:(h[3]|0)/100,kb:h[4]>=0?h[4]:undefined,big:h[5]?1:0,noKb:h[6]?1:0,burn:h[7]?1:0,noProc:1,noEn:1})}
+ hs=Math.min(hs,Math.max(ohs,.02));shake=Math.max(osh,Math.min(shake,2))}
+
+/* ---------- per-frame ---------- */
+function netTick(dt){
+ if(!NET.rm)return;
+ const p=partner(),pr=p&&p.presence,fresh=!!(p&&Date.now()-p.updatedAt<8000);if(pr&&pr.lb)NET.pname=cleanTxt(pr.lb.n,40)||'ผู้เล่น';
+ if(modal=='lobby'&&NET.st=='in'){const k=(p?p.peer+(pr.lb&&pr.lb.n)+(pr.lb&&pr.lb.ci)+(pr.lb&&pr.lb.gp):'-');if(k!==NET.lk){NET.lk=k;showLobby()}lbPres()}
+ if(NET.on){NET.goneT=fresh?0:NET.goneT+dt;NET.gone=NET.goneT>4;if(pr&&pr.pl)setRPX(pr.pl,fresh);else if(RPX)RPX.ok=false;if(RPX)RPX.pinv=Math.max(0,RPX.pinv-dt)}
+ NET.tP-=dt;NET.tZ-=dt;NET.tH-=dt;
+ if(NET.role=='h'){
+  if(NET.on&&state=='play'&&room&&P){
+   if(NET.tP<=0){NET.tP=1/12;nPres({pl:plPack(),w:wPack()})}
+   if(NET.tZ<=0&&RPX&&RPX.ok&&(room.state=='fight'||room.state=='boss')){NET.tZ=.1;nEmit('pz',pzPack())}}
+  else if(NET.on&&state=='end'&&NET.tP<=0){NET.tP=.5;nPres({w:{ri:run.idx,end:1,e:[]}})}}
+ else if(NET.role=='g'){
+  const hw=pr&&pr.w,rm=pr&&pr.rmp,lb=pr&&pr.lb,mine=lb&&lb.gp===myPeer();
+  if(modal=='lobby'&&rm&&rm.run&&rm.run!==NET.gRun&&mine&&fresh){
+   NET.gRun=rm.run;NET.on=1;NET.allow=1;try{SAVE.intro=1;startRun(selCh)}finally{NET.allow=0}tut=null;applyRoom(rm)}
+  if(NET.on&&state=='play'&&P){
+   if(rm&&rm.run===NET.gRun&&rm.ri>run.idx&&!modal&&!CS&&!cine&&fadeDir==0){const t=rm;doFade(()=>applyRoom(t))}
+   if(hw)netWorld(hw);
+   if(NET.tP<=0){NET.tP=1/15;nPres({pl:plPack()})}
+   if(NET.tH<=0&&NET.hits.length){NET.tH=.1;nEmit('hit',{ri:run.idx,h:NET.hits.splice(0,80)})}
+   if(NET.gone&&!P.dead){toast('โฮสต์ออกจากเกมแล้ว','จบรอบนี้');NET.on=0;endRun(false)}}}}
+
+/* ---------- remote hero drawing ---------- */
+function drawRemote(){
+ const r=RPX;if(!r||!r.ok)return;const s=P,sx=PSX,sy=PSY;P=r;try{drawPlayer()}finally{P=s;PSX=sx;PSY=sy}
+ const q=pj(r.x,r.y,r.alt||0),nm=cleanTxt(NET.pname,16)||'P2',y=q[1]-46;
+ g.font='bold 8px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(nm,Math.round(q[0])+dx,y+dy);g.fillStyle=CH[r.ci].col||'#fff';g.fillText(nm,Math.round(q[0]),y);
+ const f=r.dead?0:Math.max(0,Math.min(1,r.hp/(r.mhp||1)));px(q[0]-12,y+6,24,3,'#000');px(q[0]-11,y+7,Math.round(22*f),1,r.dead?'#555':'#6dff9a')}
+function coopHud(){
+ const d=$('coop');if(!d)return;const on=NET.on&&state=='play'&&RPX;d.hidden=!on;if(!on)return;
+ const r=RPX,f=r.dead?0:Math.max(0,Math.min(1,(r.hp||0)/(r.mhp||1))),k=(NET.pname)+'|'+Math.round(f*50)+'|'+(r.ok?1:0)+(r.dead?1:0)+(NET.gone?1:0);if(d.dataset.k===k)return;d.dataset.k=k;
+ d.innerHTML='<small>'+(NET.role=='h'?'เพื่อนร่วมทีม':'โฮสต์')+(NET.gone?' · หลุดการเชื่อมต่อ':!r.ok?' · อยู่อีกห้อง':r.dead?' · ล้ม (ฟื้นห้องถัดไป)':'')+'</small><b>'+escH(NET.pname)+'</b><i><u style="width:'+(f*100).toFixed(0)+'%"></u></i>'}
+
+/* ---------- hooks into the game ---------- */
+let _updE,_dealE,_hurtP,_startRoom,_updRoom,_killE,_spawnWave,_mkE,_mkBoss,_endRun;
+function netInit(){
+ const d=document.createElement('div');d.id='coop';d.hidden=true;$('hud').appendChild(d);
+ _updE=updE;updE=function(e,dt){
+  if(NET.on&&NET.role=='g'){e.t+=dt;e.fl=Math.max(0,(e.fl||0)-dt);if(e.tx!=null){const k=Math.min(1,dt*14);e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k}return}
+  if(!coopAlive()||e.dead)return _updE(e,dt);
+  const r=RPX,dr=Math.hypot(r.x-e.x,r.y-e.y),dp=P.dead?1e9:Math.hypot(P.x-e.x,P.y-e.y);let use;
+  if(e.boss){e._tt=(e._tt||0)-dt;if(e._tt<=0||(e._tr&&r.dead)||(!e._tr&&P.dead)){e._tt=4;e._tr=dr<dp}use=e._tr}else use=dr<dp;
+  if(use){const s=P;P=r;try{_updE(e,dt)}finally{P=s}}else _updE(e,dt)};
+ _hurtP=hurtP;hurtP=function(d,src,o){
+  if(RPX&&P===RPX){if(RPX.dead||RPX.pinv>0||(RPX.inv||0)>0)return false;RPX.pinv=.85;nEmit('hurt',{ri:run.idx,d:Math.round(d),x:src&&src.x!=null?Math.round(src.x):null,y:src&&src.y!=null?Math.round(src.y):null,dot:o&&o.dot?1:0});return true}
+  return _hurtP(d,src,o)};
+ _dealE=dealE;dealE=function(e,d,crit,o){
+  if(!(NET.on&&NET.role=='g'))return _dealE(e,d,crit,o);
+  o=o||{};if(e.dead||e.hide||!e.nid)return;
+  if(e.ghost){if(!o.burn&&!(e.imT>0)){e.imT=.5;num(e.x,e.y,(e.alt||0)+e.h+6,'IMMUNE','info')}return}
+  const a=o.ang!=null?o.ang:Math.atan2(e.y-P.y,e.x-P.x);
+  NET.hits.push([e.nid,Math.round(d),crit?1:0,Math.round(a*100),o.kb!=null?Math.round(o.kb):-1,o.big?1:0,o.noKb?1:0,o.burn?1:0]);e.fl=.09;
+  if(!o.burn){num(e.x+rnd(-5,5),e.y,(e.alt||0)+e.h+4,d,crit?'crit':'e');sparks(e.x,e.y,(e.alt||0)+e.h/2,crit?11:6,crit?'#ffe27a':'#fff');try{vfxHit(e,crit,a)}catch(_){}hs=Math.max(hs,crit?.06:.03);shake=Math.max(shake,crit?3:1.5);sfx(crit?'crit':'hit')}
+  if(!o.noEn)P.en=Math.min(100,P.en+ST.enHit)};
+ _killE=killE;killE=function(e){if(NET.on&&NET.role=='g')return;return _killE(e)};
+ _spawnWave=spawnWave;spawnWave=function(){if(NET.on&&NET.role=='g')return;return _spawnWave()};
+ _mkE=mkE;mkE=function(ty,x,y,el){const e=_mkE(ty,x,y,el);if(NET.on&&NET.role=='h'){e.hp=e.mhp=Math.round(e.mhp*1.5)}return e};
+ _mkBoss=mkBoss;mkBoss=function(z){const b=_mkBoss(z);if(NET.on&&NET.role=='h'){b.hp=b.mhp=Math.round(b.mhp*1.6)}return b};
+ _startRoom=startRoom;startRoom=function(idx){
+  if(NET.on&&NET.role=='g'&&!NET.allow)return;
+  _startRoom(idx);
+  if(!NET.on)return;
+  NET.ex=0;PR=PR.filter(q=>!q.rem);tut=null;
+  if(P.dead){P.dead=0;P.dT=0;P.hp=Math.round(P.mhp*.4);P.inv=2;P.st='idle';toast('ฟื้นคืนชีพแล้ว!','กลับมาสู้กับเพื่อนอีกครั้ง')}
+  if(NET.role=='h')nPres({rmp:rmPack(),w:wPack(),pl:plPack()})};
+ _updRoom=updRoom;updRoom=function(dt){
+  if(NET.on&&NET.role=='g'){
+   const st=room.state,w=NET.rm&&partner(),hw=w&&w.presence&&w.presence.w;
+   if(st=='open'){if(room.door&&!P.dead&&Math.hypot(P.x-room.exit.x,P.y-room.exit.y)<24&&!NET.ex){NET.ex=run.idx+1;toast('รอเพื่อนเปิดประตูห้องถัดไป...','')}return}
+   if(st=='fight'||st=='boss'){room.t+=dt;room.dark=Math.max(0,room.dark-dt);
+    if(hw&&hw.ri===run.idx){
+     if(st=='fight'&&(hw.rs=='clear'||hw.rs=='reward'||hw.rs=='open')){E=[];PR=PR.filter(q=>!q.rem);HZ=[];clearRoom()}
+     else if(st=='boss'&&(hw.rs=='bossdie'||hw.rs=='quiz')){const b=NET.dz||room.boss||{x:0,y:0,alt:0,h:40};room.dieAt=b;room.state='bossdie';room.bt=0;room.bx=0;PR=PR.filter(q=>!q.rem);HZ=[];room.sw=null;room.bk=null;P.lock={};for(const e of E)if(!e.boss)e.dead=1;hs=.4;flashV=.6;flashC='#fff';shake=12;sfx('boom');mMode=0;try{vfx('darkExp',b.x,b.y,(b.alt||0)+(b.h||40)*.4)}catch(_){}}}
+    return}
+   return _updRoom(dt)}
+  _updRoom(dt);
+  if(coopAlive()){
+   const r=RPX;
+   if(room.state=='open'&&room.door&&!room.leaving&&r.ex===run.idx+1){room.leaving=1;doFade(()=>startRoom(run.idx+1))}
+   if(room.sw&&Math.hypot(r.x-room.sw.x,r.y-room.sw.y)<20){const s=P;P=r;try{_updRoom(0)}finally{P=s}}}};
+ _endRun=endRun;endRun=function(win){scoreSubmit(win);return _endRun(win)};
+ const st=GO.start,ag=GO.again,qt=GO.quit,ti=GO.title;
+ GO.start=()=>askName(()=>st());
+ GO.again=()=>{if(NET.rm){NET.on=0;if(NET.role=='h')nPres({rmp:null,w:null});askName(()=>{lbPres(1);showLobby()})}else askName(()=>ag())};
+ GO.quit=()=>{if(NET.rm)netDrop();qt()};
+ GO.title=()=>{if(NET.rm)netDrop();ti()};
+ setInterval(()=>{try{coopHud()}catch(e){}},200)}
+
 /* ================= select-card preview ================= */
 function drawSelCards(){
  ov.querySelectorAll('canvas[data-ci]').forEach(c=>{
@@ -1979,7 +2306,7 @@ function render(){
 function frame(ts){
  requestAnimationFrame(frame);
  const dt=Math.min(.033,Math.max(0,(ts-lastT)/1000||0));lastT=ts;
- try{update(dt);render();bgmTick(dt);document.body.classList.toggle('aim',mouseLive()&&!modal);if(state=='play')hudUpdate();if(selActive)drawSelCards();drawCdx()}catch(e){console.error(e)}
+ try{update(dt);netTick(dt);render();bgmTick(dt);document.body.classList.toggle('aim',mouseLive()&&!modal);if(state=='play')hudUpdate();if(selActive)drawSelCards();drawCdx()}catch(e){console.error(e)}
  for(const k in hit)hit[k]=0}
 (function(){const st=$('stk'),kn=st.querySelector('i');let pid=null;
  const set=e=>{const r=st.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;let dx=(e.clientX-cx)/rad,dy=(e.clientY-cy)/rad;if(ROT){const t=dx;dx=dy;dy=-t}const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=Math.abs(dx)<.15?0:dx;joy.y=Math.abs(dy)<.15?0:dy;kn.style.transform='translate('+(dx*60)+'%,'+(dy*60)+'%)'};
@@ -1990,5 +2317,5 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'||e.button!==0)re
 addEventListener('pointerup',e=>{if(e.pointerType=='mouse')setAct('A',false)});
 addEventListener('pointerdown',ac);addEventListener('touchend',ac,{passive:true});addEventListener('click',ac);
 $('cs').addEventListener('click',()=>{csSkip=1});
-showTitle();if(/dev/.test(location.hash))setTimeout(showDev,300);requestAnimationFrame(frame);
+scoreInit();netInit();showTitle();if(/dev/.test(location.hash))setTimeout(showDev,300);requestAnimationFrame(frame);
 </script>
