@@ -65,12 +65,31 @@ GO.lbJoin=()=>{const v=(($('lbC')||{}).value||'').toUpperCase().replace(/[^A-Z0-
 GO.lbLeave=()=>{if(NET.rm)netDrop();NET.err='';showTitle()};
 GO.lbStart=()=>{if(NET.role!='h'||!partner())return;NET.on=1;NET.runId=1+Math.floor(Math.random()*1e8);SAVE.intro=1;startRun(selCh);tut=null};
 
+/* ---------- smoothing: snapshot interpolation ----------
+   Packets arrive ~8 times a second with uneven gaps. Each one carries the sender's clock (ts);
+   remote heroes and enemies are drawn a little in the past, between two received samples,
+   so they glide instead of jumping. Game logic still uses the latest position. */
+const CLK={};
+function clk(ch,ts){const n=performance.now(),s=CLK[ch]||(CLK[ch]={off:null,iv:125,lt:null});
+ if(typeof ts!='number')return n;const o=n-ts;
+ if(s.off==null||o<s.off||o-s.off>1500)s.off=o;else s.off+=(o-s.off)*.02;
+ if(s.lt!=null){const d=ts-s.lt;if(d>0&&d<1000)s.iv+=(d-s.iv)*.15}s.lt=ts;return ts+s.off}
+const rtime=ch=>{const s=CLK[ch];return performance.now()-(s?Math.min(350,s.iv+45):170)};
+function bpush(o,t,x,y,a,j){const b=o._b||(o._b=[]),l=b[b.length-1];if(l&&t<=l[0])return;if(l&&Math.hypot(x-l[1],y-l[2])>140)b.length=0;b.push([t,x,y,a||0,j||0]);if(b.length>8)b.shift()}
+function bget(o,rt){const b=o._b;if(!b||!b.length)return null;if(rt<=b[0][0])return b[0];
+ for(let i=b.length-1;i>0;i--){const A=b[i-1],B=b[i];if(rt>=A[0]&&rt<=B[0]){const k=(rt-A[0])/((B[0]-A[0])||1);return[rt,A[1]+(B[1]-A[1])*k,A[2]+(B[2]-A[2])*k,A[3]+(B[3]-A[3])*k,A[4]+(B[4]-A[4])*k]}}
+ const L=b[b.length-1];if(b.length<2)return L;const A=b[b.length-2],d=(L[0]-A[0])||1,dt=Math.min(rt-L[0],110);
+ return[rt,L[1]+(L[1]-A[1])/d*dt,L[2]+(L[2]-A[2])/d*dt,L[3],L[4]]}
+
 /* ---------- presence packets ---------- */
-function plPack(){const o={};for(const k of PF)o[k]=r1(P[k]);o.ri=run.idx;o.hb=Math.floor(performance.now()/500);o.ex=NET.ex|0;return o}
+function plPack(){const o={};for(const k of PF)o[k]=r1(P[k]);o.ri=run.idx;o.hb=Math.floor(performance.now()/500);o.ex=NET.ex|0;o.q=NET.pq=(NET.pq|0)+1;o.ts=Math.round(performance.now());return o}
 function setRPX(pl,fresh){
  if(!RPX)RPX={lock:{},rel:{},order:[],hits:new Set(),pinv:0,en:0};
  for(const k of PF)RPX[k]=pl[k];RPX.ri=pl.ri;RPX.ex=pl.ex;
  const C=CH[RPX.ci|0]||CH[0];RPX.ci=CH.indexOf(C);RPX.cfg=C.st[RPX.step|0]||C.st[0];
+ if(pl.ri!==RPX.lri){RPX._b=[];RPX.lri=pl.ri}
+ const n=performance.now();if(pl.q!=null&&pl.q!==RPX.lq){RPX.lq=pl.q;bpush(RPX,clk('pl',pl.ts),pl.x,pl.y,pl.alt);RPX.at=n}
+ if(RPX.at){const el=Math.min(.3,(n-RPX.at)/1000);RPX.t=(pl.t||0)+el;RPX.stT=(pl.stT||0)+el}
  RPX.ok=fresh&&state=='play'&&room&&pl.ri===run.idx}
 function wPack(){
  const els=[],ref=RPX&&RPX.ok?RPX:P;let size=0;
@@ -78,14 +97,14 @@ function wPack(){
  for(const e of list){nid(e);const a=EF.map(k=>r1(e[k]));if(e.boss){a.push(BF.map(k=>r1(e[k])));a.push((e.trail||[]).slice(-6).map(t=>[r1(t.x),r1(t.y),r1(t.a)]))}
   const s=JSON.stringify(a).length;if(size+s>2600)break;size+=s;els.push(a)}
  const rb=room.boss,tw=room.twins;
- return{ri:run.idx,rs:room.state,dr:room.door?1:0,dk:r1(room.dark||0),sw:room.sw?[r1(room.sw.x),r1(room.sw.y)]:0,bm:rb?nid(rb):0,tw:tw?tw.map(nid):0,dz:room.dieAt?nid(room.dieAt):0,k:run.kills,b:run.bosses,e:els,end:state=='end'?1:0,q:NET.q=(NET.q|0)+1}}
+ return{ri:run.idx,rs:room.state,dr:room.door?1:0,dk:r1(room.dark||0),sw:room.sw?[r1(room.sw.x),r1(room.sw.y)]:0,bm:rb?nid(rb):0,tw:tw?tw.map(nid):0,dz:room.dieAt?nid(room.dieAt):0,k:run.kills,b:run.bosses,e:els,end:state=='end'?1:0,q:NET.q=(NET.q|0)+1,ts:Math.round(performance.now())}}
 function rmPack(){return{run:NET.runId,ri:run.idx,ob:room.ob.map(o=>[r1(o.x),r1(o.y),r1(o.s),r1(o.h)]),ex:[room.exit.x,room.exit.y]}}
 function pzPack(){
  const ref=RPX||P,p=[],h=[];let size=0;
  const pr=PR.slice().sort((a,b)=>Math.hypot(a.x-ref.x,a.y-ref.y)-Math.hypot(b.x-ref.x,b.y-ref.y));
  for(const z of HZ){if(!z.hid)z.hid=++NID;const o={};for(const k of HF)if(z[k]!=null&&z[k]!==false)o[k]=r1(z[k]);const s=JSON.stringify(o).length;if(size+s>1500)break;size+=s;h.push(o)}
  for(const q of pr){if(q.dead)continue;if(!q.qid)q.qid=++NID;const a=QF.map(k=>k=='own'?(q.own=='e'?1:0):r1(q[k]));const s=JSON.stringify(a).length;if(size+s>3500)break;size+=s;p.push(a)}
- return{ri:run.idx,p,h}}
+ return{ri:run.idx,p,h,ts:Math.round(performance.now())}}
 
 /* ---------- guest: apply host world ---------- */
 const GOK={fight:1,boss:1,clear:1,reward:1,open:1};
@@ -93,10 +112,10 @@ function netWorld(w){
  if(!w||w.ri!==run.idx||!room||w.q===NET.lastQ)return;NET.lastQ=w.q;
  run.kills=w.k|0;run.bosses=w.b|0;room.door=!!w.dr;room.dark=w.dk||0;room.sw=w.sw?{x:w.sw[0],y:w.sw[1]}:null;
  if(!GOK[room.state])return;
- const old=NET.emap||new Map(),nm=new Map(),ne=[];
+ const old=NET.emap||new Map(),nm=new Map(),ne=[],ct=clk('w',w.ts);
  for(const a of w.e||[]){const id=a[0];let o=old.get(id),fresh=!o;if(!o)o={};
-  EF.forEach((k,i)=>{if(k=='x'||k=='y')return;o[k]=a[i]});
-  const x=a[2],y=a[3];if(fresh){o.x=x;o.y=y}o.tx=x;o.ty=y;
+  EF.forEach((k,i)=>{if(k=='x'||k=='y')return;if(k=='t'&&!fresh&&Math.abs((o.t||0)-a[i])<.35)return;o[k]=a[i]});
+  const x=a[2],y=a[3];if(fresh){o.x=x;o.y=y}bpush(o,ct,x,y,o.alt,o.jz);
   if(o.boss&&a[EF.length]){BF.forEach((k,i)=>o[k]=a[EF.length][i]);o.trail=(a[EF.length+1]||[]).map(t=>({x:t[0],y:t[1],a:t[2]}))}
   o.dead=!!o.dead;o.hide=!!o.hide;o.fly=!!o.fly;o.el=o.el||0;nm.set(id,o);ne.push(o)}
  NET.emap=nm;E=ne;room.boss=nm.get(w.bm)||(room.type=='boss'?room.boss:null);room.twins=w.tw?w.tw.map(i=>nm.get(i)).filter(Boolean):null;if(room.twins&&!room.twins.length)room.twins=null;
@@ -104,8 +123,8 @@ function netWorld(w){
 function netPz(d){
  if(NET.role!='g'||!NET.on||state!='play'||!room||!d||d.ri!==run.idx||!GOK[room.state]||room.state=='clear'||room.state=='reward'||room.state=='open')return;
  const oq=new Map(PR.filter(q=>q.rem).map(q=>[q.qid,q])),oh=new Map(HZ.filter(h=>h.rem).map(h=>[h.hid,h]));
- const np=(d.p||[]).map(a=>{const q={rem:1,hits:ALLHIT,dead:0};QF.forEach((k,i)=>q[k]=a[i]);q.own=a[11]?'e':'p';if(!q.lob)delete q.lob;if(!q.home)delete q.home;const o=oq.get(q.qid);if(o&&o.hitP)q.hitP=1;return q});
- const nh=(d.h||[]).map(o=>{const h=Object.assign({rem:1},o);const p=oh.get(h.hid);if(p){h.hp=p.hp;h.tk=p.tk}return h});
+ const np=(d.p||[]).map(a=>{const q={rem:1,hits:ALLHIT,dead:0};QF.forEach((k,i)=>q[k]=a[i]);q.own=a[11]?'e':'p';if(!q.lob)delete q.lob;if(!q.home)delete q.home;const o=oq.get(q.qid);if(o){if(o.hitP)q.hitP=1;if(Math.abs(o.t-q.t)<.4)q.t=o.t;if(!q.lob&&Math.hypot(o.x-q.x,o.y-q.y)<50){q.x=o.x+(q.x+q.vx*.06-o.x)*.25;q.y=o.y+(q.y+q.vy*.06-o.y)*.25}}return q});
+ const nh=(d.h||[]).map(o=>{const h=Object.assign({rem:1},o);const p=oh.get(h.hid);if(p){h.hp=p.hp;h.tk=p.tk;if(Math.abs(p.t-h.t)<.3)h.t=p.t}return h});
  PR=np.concat(PR.filter(q=>!q.rem));HZ=nh.concat(HZ.filter(h=>!h.rem))}
 function netHurt(d){if(!NET.on||state!='play'||!P||P.dead||!d||d.ri!==run.idx)return;const o=d.dot?{dot:1}:{};_hurtP(d.d|0,d.x!=null?{x:d.x,y:d.y}:null,o)}
 function applyRoom(rm){NET.allow=1;try{startRoom(rm.ri)}finally{NET.allow=0}room.ob=(rm.ob||[]).map(a=>({x:a[0],y:a[1],s:a[2],h:a[3]}));if(rm.ex)room.exit={x:rm.ex[0],y:rm.ex[1]};NET.emap=new Map()}
@@ -143,7 +162,9 @@ function netTick(dt){
 
 /* ---------- remote hero drawing ---------- */
 function drawRemote(){
- const r=RPX;if(!r||!r.ok)return;const s=P,sx=PSX,sy=PSY;P=r;try{drawPlayer()}finally{P=s;PSX=sx;PSY=sy}
+ const r=RPX;if(!r||!r.ok)return;const ip=bget(r,rtime('pl')),ox=r.x,oy=r.y,oa=r.alt;if(ip){r.x=ip[1];r.y=ip[2];r.alt=ip[3]}
+ try{drawRemote2(r)}finally{r.x=ox;r.y=oy;r.alt=oa}}
+function drawRemote2(r){const s=P,sx=PSX,sy=PSY;P=r;try{drawPlayer()}finally{P=s;PSX=sx;PSY=sy}
  const q=pj(r.x,r.y,r.alt||0),nm=cleanTxt(NET.pname,16)||'P2',y=q[1]-46;
  g.font='bold 8px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(nm,Math.round(q[0])+dx,y+dy);g.fillStyle=CH[r.ci].col||'#fff';g.fillText(nm,Math.round(q[0]),y);
  const f=r.dead?0:Math.max(0,Math.min(1,r.hp/(r.mhp||1)));px(q[0]-12,y+6,24,3,'#000');px(q[0]-11,y+7,Math.round(22*f),1,r.dead?'#555':'#6dff9a')}
@@ -157,7 +178,7 @@ let _updE,_dealE,_hurtP,_startRoom,_updRoom,_killE,_spawnWave,_mkE,_mkBoss,_endR
 function netInit(){
  const d=document.createElement('div');d.id='coop';d.hidden=true;$('hud').appendChild(d);
  _updE=updE;updE=function(e,dt){
-  if(NET.on&&NET.role=='g'){e.t+=dt;e.fl=Math.max(0,(e.fl||0)-dt);if(e.tx!=null){const k=Math.min(1,dt*14);e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k}return}
+  if(NET.on&&NET.role=='g'){e.t+=dt;e.fl=Math.max(0,(e.fl||0)-dt);const s=bget(e,rtime('w'));if(s){e.x=s[1];e.y=s[2];e.alt=s[3];e.jz=s[4]}return}
   if(!coopAlive()||e.dead)return _updE(e,dt);
   const r=RPX,dr=Math.hypot(r.x-e.x,r.y-e.y),dp=P.dead?1e9:Math.hypot(P.x-e.x,P.y-e.y);let use;
   if(e.boss){e._tt=(e._tt||0)-dt;if(e._tt<=0||(e._tr&&r.dead)||(!e._tr&&P.dead)){e._tt=4;e._tr=dr<dp}use=e._tr}else use=dr<dp;
