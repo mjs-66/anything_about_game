@@ -2,7 +2,8 @@
 const K1=1,K2=.5,OYC=26;
 let cam={x:0,y:0},PSX=0,PSY=0;
 const pj=(x,y,z)=>[Math.round(W/2+((x-cam.x)-(y-cam.y))*K1),Math.round(H/2+OYC+((x-cam.x)+(y-cam.y))*K2-(z||0))];
-const sfOf=(dx,dy,f)=>{const s=dx-dy;return Math.abs(s)<.08?f:s>0?1:-1};
+/* facing flips only when the target is clearly to one side (stops left-right flicker when it is straight above or below) */
+const sfOf=(dx,dy,f)=>{const s=dx-dy;return Math.abs(s)<.08+.2*Math.hypot(dx,dy)?f:s>0?1:-1};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const adiff=(a,b)=>{const d=a-b;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
 function isoPoly(pts,fill,alpha){g.globalAlpha=alpha==null?1:alpha;g.fillStyle=FL||fill;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.globalAlpha=1}

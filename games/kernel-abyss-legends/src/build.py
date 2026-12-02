@@ -234,5 +234,7 @@ html = R(html, "if(P.dead||P.inv>0||DEV.god)return false;", "if(P.dead||P.inv>0|
 html = R(html, "function showTitle(){cdxOn=false;", "function showTitle(){cdxOn=false;trHide();")
 html = R(html, "<div class=\"row\"><button class=\"btn pri\" data-go=\"title\">กลับ</button></div></div>');\n onKey=c=>{if(c=='Escape'||c=='Enter'){showTitle();return true}}}\nGO.how=showHow;", "<div class=\"row\"><button class=\"btn\" data-go=\"train\">เข้าห้องฝึก</button><button class=\"btn pri\" data-go=\"title\">กลับ</button></div></div>');\n onKey=c=>{if(c=='Escape'||c=='Enter'){showTitle();return true}}}\nGO.how=showHow;")
 html = R(html, "</style>", open(os.path.join(S, 'train.css'), encoding='utf-8').read() + "</style>")
+# ---- v3.20: motion smoothing (camera snap, enemy steering, boss tweens, squash & stretch) ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'smooth.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
