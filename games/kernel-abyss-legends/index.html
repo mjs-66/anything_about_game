@@ -401,6 +401,13 @@ body.touch #coop{bottom:auto;top:calc(var(--u)*48)}
 .pn small.k,small.k{font-family:var(--tx);font-weight:700;letter-spacing:.06em}
 .kc{font-family:var(--tx);font-weight:700;font-size:max(11px,calc(var(--u)*4.6));line-height:1.35}
 .end h3{font:700 calc(var(--fs)*2.3) var(--tx);letter-spacing:.04em}
+/* pause menu: one column, centered labels, red quit button */
+.pzm .menu{grid-template-columns:1fr;width:calc(var(--u)*150);margin:0 auto}
+.pzm .menu .btn,.pzm .menu .btn:nth-child(n){grid-column:1/-1;font-size:calc(var(--fs)*1.1);min-height:max(40px,calc(var(--u)*16));text-align:center;justify-content:center;padding-left:calc(var(--u)*8);padding-right:calc(var(--u)*8)}
+.pzm .menu .btn[data-go=quit]{margin-top:calc(var(--u)*2);background:linear-gradient(180deg,#e5484d,#b4232a);border-color:#ff8a8f;color:#fff}
+.pzm .menu .btn[data-go=quit]:hover{background:linear-gradient(180deg,#f25c61,#c42a31);border-color:#ffc2c4}
+.pzm .menu .btn[data-go=quit]:focus-visible{outline-color:#ff8a8f}
+.pzm .menu .btn{text-shadow:none}
 body.nodev [data-go=dev]{display:none}
 #trn{position:absolute;left:50%;top:calc(var(--u)*30);transform:translateX(-50%);width:calc(var(--u)*230);max-width:92%;padding:calc(var(--u)*5) calc(var(--u)*8) calc(var(--u)*4);border:1px solid rgba(53,224,255,.45);border-radius:var(--r);background:linear-gradient(180deg,rgba(14,22,48,.93),rgba(7,11,26,.93));box-shadow:0 calc(var(--u)*5) calc(var(--u)*18) rgba(0,0,0,.5),0 0 calc(var(--u)*10) rgba(53,224,255,.15);text-align:center;font:500 var(--fs) var(--tx);color:var(--ink);pointer-events:auto;animation:fi .25s both}
 #trn[hidden]{display:none}
@@ -1967,7 +1974,7 @@ function togglePause(){
  if(modal=='pause'){GO.resume();return}
  if(modal)return;
  modal='pause';
- showOv('<div class="pn" style="text-align:center;min-width:calc(var(--u)*150)"><h3>หยุดเกม</h3><div class="menu" style="min-width:0"><button class="btn pri" data-go="resume">เล่นต่อ</button><button class="btn" data-go="mute">เสียง: '+(muted?'ปิด':'เปิด')+'</button><button class="btn" data-go="dev">โหมดนักพัฒนา</button><button class="btn" data-go="quit">ออกไปหน้าหลัก</button></div></div>');
+ showOv('<div class="pn pzm" style="text-align:center;min-width:calc(var(--u)*150)"><h3>หยุดเกม</h3><div class="menu" style="min-width:0"><button class="btn pri" data-go="resume">เล่นต่อ</button><button class="btn" data-go="mute">เสียง: '+(muted?'ปิด':'เปิด')+'</button><button class="btn" data-go="dev">โหมดนักพัฒนา</button><button class="btn" data-go="quit">ออกไปหน้าหลัก</button></div></div>');
  onKey=c=>{if(c=='Enter'||c=='Space'){GO.resume();return true}}}
 GO.resume=()=>{hideOv();modal=null;for(const k in held)held[k]=false};
 GO.quit=()=>{const c=Math.floor(run.kills/6)+run.idx*2+run.bosses*10;SAVE.cores+=c;SAVE.best=Math.max(SAVE.best,run.idx);putSave();fadeDir=0;fade=0;showTitle()};

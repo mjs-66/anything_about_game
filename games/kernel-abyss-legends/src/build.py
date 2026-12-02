@@ -255,5 +255,7 @@ html = R(html, "family=Chakra+Petch:wght@500;700&family=Pixelify+Sans:wght@500;7
 html = R(html, "--tx:'Pixelify Sans','Chakra Petch','Tahoma','Noto Sans Thai',system-ui,sans-serif", "--tx:'Chakra Petch','Noto Sans Thai','Tahoma',system-ui,sans-serif")
 html = R(html, "g.font='bold '+sz+'px \"Press Start 2P\",monospace'", "g.font=sz+'px \"Press Start 2P\",monospace'")
 html = R(html, "g.font='bold 8px sans-serif'", "g.font='600 8px \"Chakra Petch\",sans-serif'")
+# ---- v3.23: pause menu: centered labels, red quit button ----
+html = R(html, "<div class=\"pn\" style=\"text-align:center;min-width:calc(var(--u)*150)\"><h3>หยุดเกม</h3><div class=\"menu\" style=\"min-width:0\">", "<div class=\"pn pzm\" style=\"text-align:center;min-width:calc(var(--u)*150)\"><h3>หยุดเกม</h3><div class=\"menu\" style=\"min-width:0\">")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
