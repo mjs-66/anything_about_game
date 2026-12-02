@@ -247,5 +247,13 @@ html = R(html, "addEventListener('touchstart',()=>document.body.classList.add('t
  "addEventListener('pointermove',e=>{if(e.pointerType=='mouse'&&(e.movementX||e.movementY))setTouch(0)},true);\n"
  "addEventListener('keydown',e=>{const t=e.target&&e.target.tagName;if(!e.repeat&&e.key!='Unidentified'&&t!='INPUT'&&t!='TEXTAREA'&&t!='SELECT')setTouch(0)},true);\n"
  "if(matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)document.body.classList.add('touch');")
+# ---- v3.22: one clean UI font ----
+# Pixelify Sans has no Thai, so Thai fell back to Chakra Petch while digits and Latin stayed pixel-style
+# (e.g. "◈ 88" looked broken next to Thai). UI text now uses Chakra Petch only; Press Start 2P stays for
+# Latin-only pixel labels and canvas numbers, without the fake bold it used to get.
+html = R(html, "family=Chakra+Petch:wght@500;700&family=Pixelify+Sans:wght@500;700&family=Press+Start+2P", "family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P")
+html = R(html, "--tx:'Pixelify Sans','Chakra Petch','Tahoma','Noto Sans Thai',system-ui,sans-serif", "--tx:'Chakra Petch','Noto Sans Thai','Tahoma',system-ui,sans-serif")
+html = R(html, "g.font='bold '+sz+'px \"Press Start 2P\",monospace'", "g.font=sz+'px \"Press Start 2P\",monospace'")
+html = R(html, "g.font='bold 8px sans-serif'", "g.font='600 8px \"Chakra Petch\",sans-serif'")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))

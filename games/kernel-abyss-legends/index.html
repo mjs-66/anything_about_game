@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kernel Abyss Legends</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&display=swap">
 <style>
 /* Layout: one 16:9 pixel stage (480x270 canvas) with DOM HUD and menus laid over it, all sized from --u (stage height / 270). */
 :root{color-scheme:dark;--bg:#05060c;--ink:#e9f1ff;--mut:#8f9cc0;--ac:#35e0ff;--hot:#ff4d8d;--gold:#ffd24a;--pn:#0b1124;--ln:#33407f;--ok:#4ade80;--bad:#ff5a5a;
@@ -227,7 +227,7 @@ body.touch #pad{display:flex}
 .scr .pn::-webkit-scrollbar{width:6px}.scr .pn::-webkit-scrollbar-thumb{background:#33407f}
 @media (prefers-reduced-motion:reduce){.logo h1,#toast.on{animation:none}#toast.on{opacity:1}}
 /* ===== v3.3 pixel-plaque UI: generated nine-slice frames, hard ledges, stepped motion ===== */
-:root{--tx:'Pixelify Sans','Chakra Petch','Tahoma','Noto Sans Thai',system-ui,sans-serif}
+:root{--tx:'Chakra Petch','Noto Sans Thai','Tahoma',system-ui,sans-serif}
 #wrap{--fb:calc(var(--u)*4);--hard:drop-shadow(0 calc(var(--u)*2) 0 rgba(0,0,0,.6))}
 .btn,.cc,.rcard,.cbtn,.slot,#pz,#tip,.ctl,.kc,.pn{image-rendering:pixelated}
 .btn{border:var(--fb) solid transparent;border-image:var(--f-steel) 16 fill stretch;background:none;box-shadow:none;color:#e9f1ff;text-shadow:0 calc(var(--u)*1) 0 #05060c;filter:var(--hard);transition:transform .08s steps(2),filter .08s steps(2);padding:calc(var(--u)*1.6) calc(var(--u)*6)}
@@ -397,6 +397,10 @@ body.touch #coop{bottom:auto;top:calc(var(--u)*48)}
 .pk .rcard em{font-size:max(13px,calc(var(--fs)*.92));color:#b9c6e8}
 .pk small.k{font-size:max(12px,calc(var(--fs)*.85))}
 .pk .rcard kbd{font-size:max(10px,calc(var(--u)*5))}
+/* Thai never goes in the pixel font (Press Start 2P has no Thai glyphs); labels that mix Thai use the UI font */
+.pn small.k,small.k{font-family:var(--tx);font-weight:700;letter-spacing:.06em}
+.kc{font-family:var(--tx);font-weight:700;font-size:max(11px,calc(var(--u)*4.6));line-height:1.35}
+.end h3{font:700 calc(var(--fs)*2.3) var(--tx);letter-spacing:.04em}
 body.nodev [data-go=dev]{display:none}
 #trn{position:absolute;left:50%;top:calc(var(--u)*30);transform:translateX(-50%);width:calc(var(--u)*230);max-width:92%;padding:calc(var(--u)*5) calc(var(--u)*8) calc(var(--u)*4);border:1px solid rgba(53,224,255,.45);border-radius:var(--r);background:linear-gradient(180deg,rgba(14,22,48,.93),rgba(7,11,26,.93));box-shadow:0 calc(var(--u)*5) calc(var(--u)*18) rgba(0,0,0,.5),0 0 calc(var(--u)*10) rgba(53,224,255,.15);text-align:center;font:500 var(--fs) var(--tx);color:var(--ink);pointer-events:auto;animation:fi .25s both}
 #trn[hidden]{display:none}
@@ -701,7 +705,7 @@ const pxf=(x,y,f,ox,oy,w,h,c)=>px(f>0?x+ox:x-ox-w,y+oy,w,h,c);
 function disc(cx,cy,r,c){g.fillStyle=FL||c;cx=Math.round(cx);cy=Math.round(cy);for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r-dy*dy+.5));g.fillRect(cx-w,cy+dy,w*2+1,1)}}
 function ringpx(cx,cy,r,c,th=1){g.fillStyle=FL||c;const n=Math.max(12,Math.floor(r*5));for(let i=0;i<n;i++){const a=i/n*6.2832;g.fillRect(Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r),th,th)}}
 function lnpx(x0,y0,x1,y1,c,th=1){g.fillStyle=FL||c;const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)));for(let i=0;i<=n;i++)g.fillRect(Math.round(lerp(x0,x1,i/n)),Math.round(lerp(y0,y1,i/n)),th,th)}
-function txt(s,x,y,c,sz=8,al='center'){g.font='bold '+sz+'px "Press Start 2P",monospace';g.textAlign=al;g.textBaseline='middle';g.fillStyle='#000';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(s,Math.round(x)+dx,Math.round(y)+dy);g.fillStyle=c;g.fillText(s,Math.round(x),Math.round(y))}
+function txt(s,x,y,c,sz=8,al='center'){g.font=sz+'px "Press Start 2P",monospace';g.textAlign=al;g.textBaseline='middle';g.fillStyle='#000';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(s,Math.round(x)+dx,Math.round(y)+dy);g.fillStyle=c;g.fillText(s,Math.round(x),Math.round(y))}
 const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
 const mix=(a,b,k)=>{const A=hex(a),B=hex(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')+')'};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2493,7 +2497,7 @@ function drawRemote(){
  try{drawRemote2(r)}finally{r.x=ox;r.y=oy;r.alt=oa}}
 function drawRemote2(r){const s=P,sx=PSX,sy=PSY;P=r;try{drawPlayer()}finally{P=s;PSX=sx;PSY=sy}
  const q=pj(r.x,r.y,r.alt||0),nm=cleanTxt(NET.pname,16)||'P2',y=q[1]-46;
- g.font='bold 8px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(nm,Math.round(q[0])+dx,y+dy);g.fillStyle=CH[r.ci].col||'#fff';g.fillText(nm,Math.round(q[0]),y);
+ g.font='600 8px "Chakra Petch",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(nm,Math.round(q[0])+dx,y+dy);g.fillStyle=CH[r.ci].col||'#fff';g.fillText(nm,Math.round(q[0]),y);
  const f=r.dead?0:Math.max(0,Math.min(1,r.hp/(r.mhp||1)));px(q[0]-12,y+6,24,3,'#000');px(q[0]-11,y+7,Math.round(22*f),1,r.dead?'#555':'#6dff9a')}
 function coopHud(){
  const d=$('coop');if(!d)return;const on=NET.on&&state=='play'&&RPX;d.hidden=!on;if(!on)return;
