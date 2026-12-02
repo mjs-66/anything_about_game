@@ -257,5 +257,7 @@ html = R(html, "g.font='bold '+sz+'px \"Press Start 2P\",monospace'", "g.font=sz
 html = R(html, "g.font='bold 8px sans-serif'", "g.font='600 8px \"Chakra Petch\",sans-serif'")
 # ---- v3.23: pause menu: centered labels, red quit button ----
 html = R(html, "<div class=\"pn\" style=\"text-align:center;min-width:calc(var(--u)*150)\"><h3>หยุดเกม</h3><div class=\"menu\" style=\"min-width:0\">", "<div class=\"pn pzm\" style=\"text-align:center;min-width:calc(var(--u)*150)\"><h3>หยุดเกม</h3><div class=\"menu\" style=\"min-width:0\">")
+# ---- v3.24: pixelfx weapon trails, heal burst, virus death pops ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'pfx2.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))

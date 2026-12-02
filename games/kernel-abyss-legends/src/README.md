@@ -26,5 +26,5 @@ python3 src/build.py side-scroller.html index.html
 | `smooth.js` | ความลื่นไหล: กล้องล็อกพิกเซล ศัตรูเร่ง/ชะลอและเดินอ้อมสิ่งกีดขวาง บอสเคลื่อนที่แบบนุ่มนวล ยืด-หดตัวตอนโจมตี |
 | `sb.js` | ต่อ Supabase เมื่อเปิดนอก claude.ai |
 | `ui_css.txt`, `ui_js.txt`, `ui2.css`, `coop.css` | หน้าตา UI |
-| `pfx/pfx.bundle.js`, `vfx.js` | เอฟเฟกต์ pixelfx (MIT) |
+| `pfx/pfx.bundle.js`, `pfx/entry.js`, `vfx.js`, `pfx2.js` | เอฟเฟกต์ pixelfx (MIT): เส้นฟันดาบตามสีตัวละคร แสงฮีล ประกายตอนไวรัสถูกกำจัด |
 | `sbb/rt.bundle.js` | @supabase/realtime-js (MIT) |
