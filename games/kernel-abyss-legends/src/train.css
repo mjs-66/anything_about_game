@@ -1,0 +1,14 @@
+#trn{position:absolute;left:50%;top:calc(var(--u)*30);transform:translateX(-50%);width:calc(var(--u)*230);max-width:92%;padding:calc(var(--u)*5) calc(var(--u)*8) calc(var(--u)*4);border:1px solid rgba(53,224,255,.45);border-radius:var(--r);background:linear-gradient(180deg,rgba(14,22,48,.93),rgba(7,11,26,.93));box-shadow:0 calc(var(--u)*5) calc(var(--u)*18) rgba(0,0,0,.5),0 0 calc(var(--u)*10) rgba(53,224,255,.15);text-align:center;font:500 var(--fs) var(--tx);color:var(--ink);pointer-events:auto;animation:fi .25s both}
+#trn[hidden]{display:none}
+#trn small{display:block;font:600 calc(var(--fs)*.78) var(--tx);color:var(--ac);letter-spacing:.06em}
+#trn h4{margin:calc(var(--u)*1.5) 0 calc(var(--u)*2);font:700 calc(var(--fs)*1.45) var(--tx);color:#fff}
+#trn p{margin:0;line-height:1.6;color:#d6e0f7}#trn p b{color:var(--gold)}
+#trn kbd{display:inline-block;min-width:1.7em;margin:0 .12em;padding:.05em .45em;border-radius:calc(var(--u)*1.2);background:#e9f1ff;color:#0b1024;font:700 .82em var(--px);box-shadow:0 calc(var(--u)*.9) 0 #6b7aa6;vertical-align:.1em}
+#trn .trl{display:block;margin-top:calc(var(--u)*1.5)}
+.trp{display:flex;justify-content:center;gap:calc(var(--u)*2);margin-top:calc(var(--u)*4)}.trp i{width:calc(var(--u)*6);height:calc(var(--u)*2);border-radius:2px;background:#24305e}.trp i.ok{background:var(--ok)}.trp i.now{background:var(--ac)}
+.trb{height:calc(var(--u)*1.6);margin-top:calc(var(--u)*2.5);background:#141c3c;border-radius:2px;overflow:hidden}.trb u{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .2s}
+.trr{margin-top:calc(var(--u)*3.5);display:flex;justify-content:center}.trr .btn{min-height:0;font-size:calc(var(--fs)*.8);padding:calc(var(--u)*1.6) calc(var(--u)*5)}
+#trn.done{border-color:var(--gold);box-shadow:0 0 calc(var(--u)*14) rgba(255,210,74,.25)}#trn.done .trr .btn{font-size:var(--fs);padding:calc(var(--u)*3) calc(var(--u)*10)}
+#trn .btn{border:1px solid rgba(130,160,240,.38);border-image:none;border-radius:calc(var(--u)*1.8);background:rgba(26,36,74,.9);color:#eef4ff;text-shadow:none;filter:none;font-family:var(--tx);font-weight:700;cursor:pointer}
+#trn .btn:hover{border-color:var(--ac)}
+#trn .btn.pri{background:linear-gradient(180deg,#ffd75e,#f4b62a);border-color:#ffe28a;color:#1a1200}
