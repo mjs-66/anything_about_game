@@ -109,9 +109,10 @@
 .kc{font-family:var(--tx);font-weight:700;font-size:max(11px,calc(var(--u)*4.6));line-height:1.35}
 .end h3{font:700 calc(var(--fs)*2.3) var(--tx);letter-spacing:.04em}
 /* pause menu: one column, centered labels, red quit button */
-.pzm .menu{grid-template-columns:1fr;width:calc(var(--u)*150);margin:0 auto}
-.pzm .menu .btn,.pzm .menu .btn:nth-child(n){grid-column:1/-1;font-size:calc(var(--fs)*1.1);min-height:max(40px,calc(var(--u)*16));text-align:center;justify-content:center;padding-left:calc(var(--u)*8);padding-right:calc(var(--u)*8)}
+.pzm .menu{grid-template-columns:1fr;gap:calc(var(--u)*2.5);width:calc(var(--u)*112);margin:0 auto}
+.pzm .menu .btn,.pzm .menu .btn:nth-child(n){grid-column:1/-1;font-size:calc(var(--fs)*.95);min-height:max(32px,calc(var(--u)*12));padding-top:calc(var(--u)*1.6);padding-bottom:calc(var(--u)*1.6);text-align:center;justify-content:center;padding-left:calc(var(--u)*8);padding-right:calc(var(--u)*8)}
 .pzm .menu .btn[data-go=quit]{margin-top:calc(var(--u)*2);background:linear-gradient(180deg,#e5484d,#b4232a);border-color:#ff8a8f;color:#fff}
 .pzm .menu .btn[data-go=quit]:hover{background:linear-gradient(180deg,#f25c61,#c42a31);border-color:#ffc2c4}
 .pzm .menu .btn[data-go=quit]:focus-visible{outline-color:#ff8a8f}
 .pzm .menu .btn{text-shadow:none}
+.pzm .menu .btn[data-go=quit]{justify-self:center;width:auto;min-width:calc(var(--u)*86);min-height:max(32px,calc(var(--u)*12));font-size:calc(var(--fs)*.92);padding:calc(var(--u)*2) calc(var(--u)*8)}
