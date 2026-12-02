@@ -550,11 +550,15 @@ addEventListener('blur',()=>{for(const k in held)held[k]=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 function bindBtn(el){
  const a=el.dataset.a;
- el.addEventListener('pointerdown',e=>{ac();document.body.classList.add('touch');e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}setAct(a,true)});
+ el.addEventListener('pointerdown',e=>{ac();if(e.pointerType!='mouse')setTouch(1);e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}setAct(a,true)});
  const up=e=>{setAct(a,false)};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
 }
-addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
-if(matchMedia&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+function setTouch(on){on=!!on;if(document.body.classList.contains('touch')===on)return;document.body.classList.toggle('touch',on);if(!on){joy.x=joy.y=0}}
+addEventListener('touchstart',()=>setTouch(1),{passive:true,capture:true});
+addEventListener('pointerdown',e=>{if(e.pointerType=='touch'||e.pointerType=='pen')setTouch(1);else if(e.pointerType=='mouse')setTouch(0)},true);
+addEventListener('pointermove',e=>{if(e.pointerType=='mouse'&&(e.movementX||e.movementY))setTouch(0)},true);
+addEventListener('keydown',e=>{const t=e.target&&e.target.tagName;if(!e.repeat&&e.key!='Unidentified'&&t!='INPUT'&&t!='TEXTAREA'&&t!='SELECT')setTouch(0)},true);
+if(matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)document.body.classList.add('touch');
 function syncMuteLbl(){const b=document.querySelector('[data-go="mute"]');if(b)b.textContent='เสียง: '+(muted?'ปิด':'เปิด')}
 
 /* ================= pixel icons ================= */
@@ -2712,7 +2716,7 @@ function frame(ts){
 (function(){const st=$('stk'),kn=st.querySelector('i');let pid=null;
  const set=e=>{const r=st.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;let dx=(e.clientX-cx)/rad,dy=(e.clientY-cy)/rad;if(ROT){const t=dx;dx=dy;dy=-t}const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=Math.abs(dx)<.15?0:dx;joy.y=Math.abs(dy)<.15?0:dy;kn.style.transform='translate('+(dx*60)+'%,'+(dy*60)+'%)'};
  const end=()=>{pid=null;joy.x=joy.y=0;kn.style.transform=''};
- st.addEventListener('pointerdown',e=>{ac();document.body.classList.add('touch');e.preventDefault();pid=e.pointerId;try{st.setPointerCapture(pid)}catch(_){}set(e)});
+ st.addEventListener('pointerdown',e=>{ac();if(e.pointerType!='mouse')setTouch(1);e.preventDefault();pid=e.pointerId;try{st.setPointerCapture(pid)}catch(_){}set(e)});
  st.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(e)});st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('lostpointercapture',end)})();
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'||e.button!==0)return;if(state=='play'&&!modal)setAct('A',true)});
 addEventListener('pointerup',e=>{if(e.pointerType=='mouse')setAct('A',false)});

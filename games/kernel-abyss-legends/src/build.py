@@ -236,5 +236,16 @@ html = R(html, "<div class=\"row\"><button class=\"btn pri\" data-go=\"title\">à
 html = R(html, "</style>", open(os.path.join(S, 'train.css'), encoding='utf-8').read() + "</style>")
 # ---- v3.20: motion smoothing (camera snap, enemy steering, boss tweens, squash & stretch) ----
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'smooth.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.21: input mode follows the device actually used ----
+# Mouse clicks on HUD buttons used to switch a PC into the phone layout for good.
+# Now only a real touch turns the phone controls on, and moving the mouse or pressing a key turns them off again.
+html = R(html, "ac();document.body.classList.add('touch');e.preventDefault();", "ac();if(e.pointerType!='mouse')setTouch(1);e.preventDefault();", 2)
+html = R(html, "addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});\nif(matchMedia&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');",
+ "function setTouch(on){on=!!on;if(document.body.classList.contains('touch')===on)return;document.body.classList.toggle('touch',on);if(!on){joy.x=joy.y=0}}\n"
+ "addEventListener('touchstart',()=>setTouch(1),{passive:true,capture:true});\n"
+ "addEventListener('pointerdown',e=>{if(e.pointerType=='touch'||e.pointerType=='pen')setTouch(1);else if(e.pointerType=='mouse')setTouch(0)},true);\n"
+ "addEventListener('pointermove',e=>{if(e.pointerType=='mouse'&&(e.movementX||e.movementY))setTouch(0)},true);\n"
+ "addEventListener('keydown',e=>{const t=e.target&&e.target.tagName;if(!e.repeat&&e.key!='Unidentified'&&t!='INPUT'&&t!='TEXTAREA'&&t!='SELECT')setTouch(0)},true);\n"
+ "if(matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)document.body.classList.add('touch');")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
