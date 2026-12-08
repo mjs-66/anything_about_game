@@ -271,5 +271,7 @@ html = R(html, "ฝ่า 20 ห้อง (10 โซน × 2 ห้อง: ห�
 html = R(html, "'กำจัดไวรัสให้หมดห้อง เลือกเรลิก แล้วเดินไปทางออกที่มุมขวาของสนาม'", "'กำจัดไวรัสให้ครบทุกคลื่น แล้วสนามจะกลายเป็นลานบอส'")
 # ---- v3.27: Daemon warp reset on kill, normal hits shorten dash recharge ----
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'daemon.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.28: bigger waves, Daemon lifesteal, Patch skill rush ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'balance.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))

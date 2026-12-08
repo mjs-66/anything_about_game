@@ -4,17 +4,17 @@
    arena, then the boss drops in. Only the move to the next zone fades to black.
    Internally the run still counts two rooms per zone (run.idx 0..19), so saves, co-op packets and scores
    keep working; only what the player sees counts stages.
-   Also here: shorter waves that spawn close to the player, and a small buff for Patch and Daemon. */
+   Also here: two waves per stage that spawn close to the player, and a small buff for Patch and Daemon. */
 
 /* ---------- small buff for Patch and Daemon (Root unchanged) ---------- */
 (()=>{const p=CH.find(c=>c.id=='patch'),d=CH.find(c=>c.id=='daemon');
  if(p){p.hp=110;p.atk=11}
  if(d){d.hp=95;d.atk=8.8}})();
 
-/* ---------- waves: fewer, smaller, close to the player ---------- */
+/* ---------- waves: two per stage, packed, close to the player ---------- */
 makeWaves=function(){
- const z=room.z,idx=room.idx,ws=[],first=idx==0&&!SAVE.tut,nW=2,base=4+z*1.2;
- for(let w=0;w<nW;w++){let b=first?(w?4:3):base*(.85+w*.25);if(room.elite&&w==nW-1)b*=.6;const list=[];
+ const z=room.z,idx=room.idx,ws=[],first=idx==0&&!SAVE.tut,nW=2,base=8+z*2.2;/* bigger waves: about 8 per wave early, about 14 in zone 10 */
+ for(let w=0;w<nW;w++){let b=first?(w?5:4):base*(.9+w*.25);if(room.elite&&w==nW-1)b*=.6;const list=[];
   while(b>0){let ty=first?'mite':pk(pools(z));const c=ET[ty].cost;if(c>b+1.2)ty='mite';list.push({type:ty});b-=ET[ty].cost}
   if(room.elite&&w==nW-1)list.unshift({type:pk(z>=4?['troj','spit','bat','eye']:['troj','spit','bat']),elite:1});ws.push(list)}
  return ws};
