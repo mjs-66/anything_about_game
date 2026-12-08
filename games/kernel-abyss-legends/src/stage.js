@@ -41,7 +41,7 @@ function startMorph(){
 function morphK(){return cl(room.mt/MORPH_T,0,1)}
 function morphR(){const k=easeIO(cl((room.mt-.5)/2.1,0,1));return lerp(room.R0,190,k)}
 function updMorph(dt){
- room.mt+=dt;const t=room.mt;
+ room.mt+=dt;const t=room.mt;shake=Math.max(shake,1+3.5*morphK());/* the ground rumbles harder as the arena forms */
  const sk=cl(t/1.3,0,1);for(const o of room.ob)o.h=o.h0*(1-sk*sk);room.ob=room.ob.filter(o=>o.h>.8);
  const bk=cl((t-.3)/1.6,0,1);for(const o of room.bp)o.h=o.h0*(1-bk*bk);/* the pillars around the old field sink too */
  if(Math.floor((t-dt)*2.2)!=Math.floor(t*2.2)){const r=morphR();ringFX(0,0,r,r*.2,ZN[room.z].c);sfx('zap');shake=Math.max(shake,2)}

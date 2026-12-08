@@ -1,7 +1,7 @@
 /* ================= boss dialogue: typewriter box with a talking portrait ================= */
 /* After a boss falls, its threat briefing plays as a retro RPG dialogue box instead of a text panel:
    a black box with a thick white frame, a portrait on the left that bobs while it talks, and text that
-   types out one character at a time with a blip. The defeated virus says its last line; then the player's
+   types out one character at a time with a blip. The defeated virus gasps a last line; then the player's
    hero explains the threat: what it is, its impact in Thailand and how to defend. Then the quiz starts.
    Enter / Space / J / click: finish the line, or go on. "ข้าม" skips to the quiz. */
 const DLG={on:0,pages:[],i:0,n:0,shown:0,t:0,raf:0,blip:0};
@@ -16,7 +16,7 @@ const dlgHero=()=>P&&CH[P.ci]?P.ci:selCh;
 function dlgScript(z){
  const K=KB[z],hero=CH[dlgHero()]||CH[0],B={who:'boss',name:K.bn},H={who:'hero',name:hero.t};
  const pages=[];const add=(sp,text)=>{for(const p of dlgSplit(text,135))pages.push(Object.assign({text:p},sp))};
- add(B,K.b);
+ add(B,'อึก... ระบบของเจ้า... ยังไม่ปลอดภัยหรอก');/* K.b is now said when the boss appears */
  add(H,'นี่คือ '+K.th+' ('+K.bn+')');
  add(H,K.k);
  add(H,'ผลกระทบในไทย: '+K.imp);
@@ -53,13 +53,16 @@ function dlgNext(){
  if(!DLG.on)return;
  if(DLG.shown<DLG.n){DLG.shown=DLG.n;const p=$('dlgtx');if(p)p.textContent=DLG.pages[DLG.i].text;const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=false;return}
  sfx('ui');DLG.i++;if(DLG.i>=DLG.pages.length){dlgEnd();return}dlgRender()}
-function dlgEnd(){DLG.on=0;cancelAnimationFrame(DLG.raf);GO.qzStart()}
-bossCleared=function(){
- modal='kn';const z=room.z,K=KB[z];sfx('good');const isNew=!(SAVE.codex&(1<<z));SAVE.codex|=1<<z;putSave();
- DLG.pages=dlgScript(z);DLG.i=0;DLG.t=0;DLG.lt=0;DLG.on=1;
- showOv('<div class="dlg" data-go="dlgNext"><div class="dlgtop"><span class="dlgtag">บอสถูกกำจัดแล้ว'+(isNew?' · บันทึกลงสารานุกรมแล้ว':'')+'</span><button class="dlgskip" data-go="dlgSkip">ข้าม ▶▶</button></div>'+
+function dlgEnd(){DLG.on=0;cancelAnimationFrame(DLG.raf);const f=DLG.onEnd||GO.qzStart;DLG.onEnd=null;f()}
+/* open a dialogue box: pages [{who:'boss'|'hero',name,text}], a label above the box, and what to do after the last page */
+function dlgOpen(pages,tag,onEnd){
+ DLG.pages=pages;DLG.i=0;DLG.t=0;DLG.lt=0;DLG.on=1;DLG.onEnd=onEnd||null;
+ showOv('<div class="dlg" data-go="dlgNext"><div class="dlgtop"><span class="dlgtag">'+tag+'</span><button class="dlgskip" data-go="dlgSkip">ข้าม ▶▶</button></div>'+
   '<div class="dlgbox"><canvas class="dlgp" width="72" height="64"></canvas><div class="dlgt"><small class="dlgn"></small><p id="dlgtx" aria-live="polite"></p></div><i class="dlgnext" hidden>▼</i><small class="dlgpg"></small></div></div>','dlgscr');
  dlgRender();cancelAnimationFrame(DLG.raf);DLG.raf=requestAnimationFrame(dlgTick);
- onKey=c=>{if(c=='Enter'||c=='Space'||c=='KeyJ'||c=='KeyZ'){dlgNext();return true}if(c=='Escape'){GO.dlgSkip();return true}}};
+ onKey=c=>{if(c=='Enter'||c=='Space'||c=='KeyJ'||c=='KeyZ'){dlgNext();return true}if(c=='Escape'){GO.dlgSkip();return true}}}
+bossCleared=function(){
+ modal='kn';const z=room.z,K=KB[z];sfx('good');const isNew=!(SAVE.codex&(1<<z));SAVE.codex|=1<<z;putSave();
+ dlgOpen(dlgScript(z),'บอสถูกกำจัดแล้ว'+(isNew?' · บันทึกลงสารานุกรมแล้ว':''),GO.qzStart)};
 GO.dlgNext=()=>dlgNext();
 GO.dlgSkip=()=>{if(!DLG.on)return;sfx('ui');dlgEnd()};

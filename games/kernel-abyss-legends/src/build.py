@@ -273,5 +273,7 @@ html = R(html, "'กำจัดไวรัสให้หมดห้อง �
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'daemon.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 # ---- v3.28: bigger waves, Daemon lifesteal, Patch skill rush ----
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'balance.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.29: boss entrance inside the arena (no separate boss cutscene) ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'intro.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
