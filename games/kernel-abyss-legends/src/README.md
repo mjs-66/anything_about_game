@@ -28,4 +28,5 @@ python3 src/build.py side-scroller.html index.html
 | `ui_css.txt`, `ui_js.txt`, `ui2.css`, `coop.css` | หน้าตา UI |
 | `pfx/pfx.bundle.js`, `pfx/entry.js`, `vfx.js`, `pfx2.js` | เอฟเฟกต์ pixelfx (MIT): เส้นฟันดาบตามสีตัวละคร แสงฮีล ประกายตอนไวรัสถูกกำจัด |
 | `dialog.js`, `dialog.css` | กล่องบทพูดหลังโค่นบอส: รูปบอสขยับตอนพูด ตัวอักษรขึ้นทีละตัวพร้อมเสียง |
+| `stage.js` | 10 ด่าน: ห้องมอนกลายเป็นลานบอสในด่านเดียวกัน คลื่นศัตรูสั้นลงและเกิดใกล้ผู้เล่น บัพแพตช์กับเดมอน |
 | `sbb/rt.bundle.js` | @supabase/realtime-js (MIT) |

@@ -12,7 +12,7 @@ function trSteps(){const t=isTouch();return[
  {h:'ใช้สกิล',d:t?'กดปุ่ม<b>สกิล</b> (2 ปุ่มข้างปุ่มโจมตี) สกิลใช้พลังงานแถบสีฟ้า ตีศัตรูโดนเพื่อชาร์จ':'กด '+kcT('Q')+' หรือ '+kcT('E')+' ใช้สกิล สกิลใช้พลังงานแถบสีฟ้า ตีศัตรูโดนเพื่อชาร์จ',go:()=>{P.en=100;P.cd1=P.cd2=0;P.did.skill=0},ok:()=>P.did.skill},
  {h:'ฟื้นเลือด',d:t?'เลือดลดแล้ว! กดปุ่ม<b>ชุดซ่อมแซม</b> (รูปกากบาท) เพื่อฟื้นเลือด 40%':'เลือดลดแล้ว! กด '+kcT('R')+' ใช้ชุดซ่อมแซม ฟื้นเลือด 40% (มีจำนวนจำกัด)',go:()=>{P.hp=Math.round(P.mhp*.45);P.kits=Math.max(P.kits,1);P.did.kit=0},ok:()=>P.did.kit},
  {h:'สู้จริง',d:'ไวรัสมาแล้ว 4 ตัว! ใช้ทุกอย่างที่ฝึกมากำจัดให้หมด',go:()=>trSpawn(['mite','mite','bat','mite']),ok:()=>trClear(),bar:()=>TR.n?1-E.filter(e=>!e.dead).length/TR.n:0},
- {h:'พร้อมผจญภัยแล้ว!',d:'<span class="trl">ในเกมจริง: กำจัดไวรัสให้หมดห้อง → เลือกเรลิกเสริมพลัง → เดินเข้าประตูมุมขวา</span><span class="trl">ทุกโซนมีบอส โค่นแล้วจะมี<b>ควิซ 1 ข้อ</b> · <b>คะแนนสอบ</b>มาจากควิซเหล่านี้ (เต็ม 10)</span>',go:()=>{},ok:()=>false,last:1}]}
+ {h:'พร้อมผจญภัยแล้ว!',d:'<span class="trl">ในเกมจริง: กำจัดไวรัสให้ครบทุกคลื่น → เลือกเรลิกเสริมพลัง → สนามจะกลายเป็นลานบอส</span><span class="trl">ทุกโซนมีบอส โค่นแล้วจะมี<b>ควิซ 1 ข้อ</b> · <b>คะแนนสอบ</b>มาจากควิซเหล่านี้ (เต็ม 10)</span>',go:()=>{},ok:()=>false,last:1}]}
 function trSpawn(list){
  TR.n=list.length;list.forEach((ty,i)=>{const a=(i/list.length)*6.283+.6,r=list.length>1?95:70,x=cl(P.x+Math.cos(a)*r+40,-room.R+30,room.R-30),y=cl(P.y+Math.sin(a)*r-40,-room.R+30,room.R-30);
   const e=mkE(ty,x,y);e.hp=e.mhp=Math.max(8,Math.round(e.mhp*.6));e.dm=0;E.push(e);burst(x,y,10,10,'#35e0ff');puff(x,y,8,'#9fe8ff')});sfx('zap')}

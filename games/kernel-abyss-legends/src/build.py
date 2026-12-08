@@ -262,5 +262,12 @@ html = R(html, "/* ================= select-card preview ================= */", 
 # ---- v3.25: boss briefing as a dialogue box with a talking portrait ----
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'dialog.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 html = R(html, "</style>", open(os.path.join(S, 'dialog.css'), encoding='utf-8').read() + "</style>")
+# ---- v3.26: 10 stages; the wave room turns into the boss arena ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'stage.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+html = R(html, "()=>{room.state='open';room.door=true;sfx('door');", "()=>{if(morphOK()){startMorph();return}room.state='open';room.door=true;sfx('door');")
+html = R(html, "BEST ROOM '+SAVE.best+'/20", "BEST STAGE '+stagesOf(SAVE.best)+'/10")
+html = R(html, "ห้องที่ผ่าน<b>'+rooms+'/20</b>", "ด่านที่ผ่าน<b>'+stagesOf(rooms)+'/10</b>")
+html = R(html, "ฝ่า 20 ห้อง (10 โซน × 2 ห้อง: ห้องต่อสู้ + ห้องบอส) สนามเป็นมุมมองไอโซเมตริก เดินอิสระได้ทุกทิศ กำจัดไวรัสให้หมดห้อง เลือกเรลิก 1 จาก 3 ชิ้น แล้วเดินไปทางออกที่มุมขวาของสนาม", "ฝ่า 10 ด่าน (1 ด่านต่อโซน) สนามเป็นมุมมองไอโซเมตริก เดินอิสระได้ทุกทิศ กำจัดไวรัสให้ครบทุกคลื่น เลือกเรลิก 1 จาก 3 ชิ้น แล้วสนามจะค่อยๆ กลายเป็นลานของบอสประจำด่าน")
+html = R(html, "'กำจัดไวรัสให้หมดห้อง เลือกเรลิก แล้วเดินไปทางออกที่มุมขวาของสนาม'", "'กำจัดไวรัสให้ครบทุกคลื่น แล้วสนามจะกลายเป็นลานบอส'")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))

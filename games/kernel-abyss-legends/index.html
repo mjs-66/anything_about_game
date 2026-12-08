@@ -1497,7 +1497,7 @@ function updRoom(dt){
   room.bt+=dt;room.bx+=dt;const b=room.dieAt||room.boss;
   if(room.bx>.12){room.bx=0;burst(b.x+rnd(-20,20),b.y+rnd(-20,20),b.alt+rnd(0,b.h),10,pk(['#fff','#ffe27a','#ff7a2a']),140);sfx('kill');shake=Math.max(shake,4)}
   if(room.bt>2.3){room.state='quiz';E=[];bossCleared()}}
- else if(room.state=='clear'){room.ct-=dt;if(room.ct<=0){room.state='reward';openReward(room.elite?[38,50,12]:[66,30,4],()=>{room.state='open';room.door=true;sfx('door');vfx('portal',room.exit.x,room.exit.y,0,{palette:VP().cyber});toast('ประตูเปิดแล้ว','ไปที่ทางออกมุมขวา →')})}}
+ else if(room.state=='clear'){room.ct-=dt;if(room.ct<=0){room.state='reward';openReward(room.elite?[38,50,12]:[66,30,4],()=>{if(morphOK()){startMorph();return}room.state='open';room.door=true;sfx('door');vfx('portal',room.exit.x,room.exit.y,0,{palette:VP().cyber});toast('ประตูเปิดแล้ว','ไปที่ทางออกมุมขวา →')})}}
  else if(room.state=='open'){if(room.door&&Math.hypot(P.x-room.exit.x,P.y-room.exit.y)<24&&!room.leaving){room.leaving=1;doFade(()=>startRoom(run.idx+1))}}}
 function afterBoss(){
  P.kits=Math.min(4,P.kits+1);heal(P.mhp*.35);
@@ -1518,7 +1518,7 @@ function tutUpd(){
   ['โจมตี',t?'กดปุ่ม <b>โจมตี</b> ค้างหรือกดรัวเพื่อทำคอมโบ (เล็งศัตรูใกล้สุดอัตโนมัติ)':'กด <b>J</b>, <b>F</b> หรือคลิกเมาส์เพื่อโจมตี กดต่อเนื่องเป็นคอมโบ (เล็งศัตรูใกล้สุดอัตโนมัติ)',()=>P.did.atk],
   ['แดช',t?'กดปุ่ม <b>แดช</b> เพื่อพุ่งหลบ ตัวจะไม่โดนโจมตีชั่วขณะ':'กด <b>Space</b> หรือ <b>Shift</b> เพื่อแดชหลบไปทางที่เดิน ตัวจะไม่โดนโจมตีชั่วขณะ',()=>P.did.dash],
   ['สกิล',t?'กดปุ่มสกิล 2 ปุ่ม ใช้พลังงานแถบสีฟ้า (ตีโดนเพื่อชาร์จ)':'กด <b>Q</b> หรือ <b>E</b> ใช้สกิล ใช้พลังงานแถบสีฟ้า (ตีโดนเพื่อชาร์จ)',()=>P.did.skill],
-  ['กำจัดไวรัส','กำจัดไวรัสให้หมดห้อง เลือกเรลิก แล้วเดินไปทางออกที่มุมขวาของสนาม',()=>P.did.clear]];
+  ['กำจัดไวรัส','กำจัดไวรัสให้ครบทุกคลื่น แล้วสนามจะกลายเป็นลานบอส',()=>P.did.clear]];
  const tip=$('tip');
  if(tut.i>=S.length){tut=null;SAVE.tut=1;putSave();tip.hidden=true;return}
  const s=S[tut.i];tip.hidden=false;if(tut.shown!==tut.i){tut.shown=tut.i;tip.innerHTML='ฝึก '+(tut.i+1)+'/'+S.length+' · '+s[0]+' — '+s[1]}
@@ -1942,7 +1942,7 @@ const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart
 
 function showTitle(){cdxOn=false;trHide();
  state='title';modal='menu';menuZ=0;menuHero=selCh;musOn=true;mMode=0;mZ=0;$('hud').hidden=true;$('cine').hidden=true;$('tip').hidden=true;room=null;E=[];PR=[];HZ=[];PT=[];DN=[];PU=[];SQ=[];cine=null;
- showOv('<div class="logo"><small>DEBUGGER PROTOCOL</small><h1>KERNEL<br>ABYSS</h1><h2>LEGENDS</h2><p class="tagl">ปราบไวรัส 10 สายพันธุ์ และเรียนรู้วิธีป้องกันภัยไซเบอร์</p></div>'+meChip()+'<div class="menu"><button class="btn pri" data-go="select">เริ่มรันใหม่ ▶</button><button class="btn" data-go="online">เล่นออนไลน์ 2 คน</button><button class="btn" data-go="board">ตารางคะแนน</button><button class="btn" data-go="ups">อัปเกรดถาวร <em>◈ '+SAVE.cores+'</em></button><button class="btn" data-go="codex">สารานุกรมไวรัส <em>'+codexN()+'/10</em></button><button class="btn" data-go="how">วิธีเล่น</button><button class="btn" data-go="story">ดูฉากเปิดเกม</button><button class="btn" data-go="mute">เสียง: '+(muted?'ปิด':'เปิด')+'</button></div><div class="ctl"><span>'+kc('W A S D')+' เดิน</span><span>'+kc('Q')+kc('E')+' สกิล</span><span>'+kc('J')+' โจมตี</span><span>'+kc('Space')+' แดช</span></div><div class="foot">BEST ROOM '+SAVE.best+'/20 · CLEARS '+SAVE.wins+' · RUNS '+SAVE.runs+'</div>','title clear');
+ showOv('<div class="logo"><small>DEBUGGER PROTOCOL</small><h1>KERNEL<br>ABYSS</h1><h2>LEGENDS</h2><p class="tagl">ปราบไวรัส 10 สายพันธุ์ และเรียนรู้วิธีป้องกันภัยไซเบอร์</p></div>'+meChip()+'<div class="menu"><button class="btn pri" data-go="select">เริ่มรันใหม่ ▶</button><button class="btn" data-go="online">เล่นออนไลน์ 2 คน</button><button class="btn" data-go="board">ตารางคะแนน</button><button class="btn" data-go="ups">อัปเกรดถาวร <em>◈ '+SAVE.cores+'</em></button><button class="btn" data-go="codex">สารานุกรมไวรัส <em>'+codexN()+'/10</em></button><button class="btn" data-go="how">วิธีเล่น</button><button class="btn" data-go="story">ดูฉากเปิดเกม</button><button class="btn" data-go="mute">เสียง: '+(muted?'ปิด':'เปิด')+'</button></div><div class="ctl"><span>'+kc('W A S D')+' เดิน</span><span>'+kc('Q')+kc('E')+' สกิล</span><span>'+kc('J')+' โจมตี</span><span>'+kc('Space')+' แดช</span></div><div class="foot">BEST STAGE '+stagesOf(SAVE.best)+'/10 · CLEARS '+SAVE.wins+' · RUNS '+SAVE.runs+'</div>','title clear');
  onKey=c=>{if(c=='Enter'||c=='Space'){GO.select();return true}}}
 GO.title=showTitle;
 GO.mute=()=>{setMute(!muted);syncMuteLbl()};
@@ -1983,7 +1983,7 @@ GO.buy=id=>{const u=UP.find(x=>x.id==id),l=SAVE.up[id];if(!u||l>=u.max)return;co
 function showHow(){
  modal='menu';
  const K=[['W A S D / ลูกศร','เดินอิสระ 8 ทิศรอบสนาม'],['เมาส์','ตัวละครหันตามเมาส์ คลิกซ้ายเพื่อโจมตีไปทางเมาส์'],['J / F','โจมตี กดต่อเนื่องเป็นคอมโบ (ถ้าไม่ใช้เมาส์ จะเล็งศัตรูใกล้สุดอัตโนมัติ)'],['Space / Shift','แดชไปทางที่เดิน หลบโจมตี (ตัวไม่โดนชั่วขณะ)'],['Q / E','สกิลประจำตัว ใช้พลังงานสีฟ้า (หรือ K / L)'],['R','ชุดซ่อมแซม ฟื้นเลือด 40% (หรือ H)'],['Esc / P','หยุดเกม'],['M','ปิด/เปิดเสียง']];
- showOv('<div class="pn how"><h3>วิธีเล่น</h3><table>'+K.map(k=>'<tr><td>'+kc(k[0])+'</td><td>'+k[1]+'</td></tr>').join('')+'</table><h5>ระบบเกม</h5><p>ฝ่า 20 ห้อง (10 โซน × 2 ห้อง: ห้องต่อสู้ + ห้องบอส) สนามเป็นมุมมองไอโซเมตริก เดินอิสระได้ทุกทิศ กำจัดไวรัสให้หมดห้อง เลือกเรลิก 1 จาก 3 ชิ้น แล้วเดินไปทางออกที่มุมขวาของสนาม เรลิกซ้ำกันสะสมเลเวลได้</p><p>บอสแต่ละตัวมีกลไกตามพฤติกรรมไวรัสจริง เช่น ร่างที่ฟื้นได้ของไวรัสหลายส่วน ร่างโคลนของไวรัสแปลงกาย สวิตช์ Cold Reboot ของไวรัสสิงแรม และดิสก์ Backup ของแรนซัมแวร์ ฉากเปิดตัวบอสจะบอกจุดอ่อนไว้ให้</p><p>หลังโค่นบอสจะได้อ่านข้อมูลไวรัสและตอบคำถาม ตอบถูกได้เรลิกระดับสูง ตอบผิดโซนถัดไปยากขึ้น ล้มเหลวหรือชนะจะได้คอร์ไปอัปเกรดถาวร ไวรัสที่โค่นได้จะปลดล็อกในสารานุกรมไวรัสที่หน้าหลัก</p><p>มือถือ: ลากจอยสติ๊กมุมซ้ายล่างเพื่อเดิน ปุ่มโจมตีกดค้างได้</p><div class="row"><button class="btn" data-go="train">เข้าห้องฝึก</button><button class="btn pri" data-go="title">กลับ</button></div></div>');
+ showOv('<div class="pn how"><h3>วิธีเล่น</h3><table>'+K.map(k=>'<tr><td>'+kc(k[0])+'</td><td>'+k[1]+'</td></tr>').join('')+'</table><h5>ระบบเกม</h5><p>ฝ่า 10 ด่าน (1 ด่านต่อโซน) สนามเป็นมุมมองไอโซเมตริก เดินอิสระได้ทุกทิศ กำจัดไวรัสให้ครบทุกคลื่น เลือกเรลิก 1 จาก 3 ชิ้น แล้วสนามจะค่อยๆ กลายเป็นลานของบอสประจำด่าน เรลิกซ้ำกันสะสมเลเวลได้</p><p>บอสแต่ละตัวมีกลไกตามพฤติกรรมไวรัสจริง เช่น ร่างที่ฟื้นได้ของไวรัสหลายส่วน ร่างโคลนของไวรัสแปลงกาย สวิตช์ Cold Reboot ของไวรัสสิงแรม และดิสก์ Backup ของแรนซัมแวร์ ฉากเปิดตัวบอสจะบอกจุดอ่อนไว้ให้</p><p>หลังโค่นบอสจะได้อ่านข้อมูลไวรัสและตอบคำถาม ตอบถูกได้เรลิกระดับสูง ตอบผิดโซนถัดไปยากขึ้น ล้มเหลวหรือชนะจะได้คอร์ไปอัปเกรดถาวร ไวรัสที่โค่นได้จะปลดล็อกในสารานุกรมไวรัสที่หน้าหลัก</p><p>มือถือ: ลากจอยสติ๊กมุมซ้ายล่างเพื่อเดิน ปุ่มโจมตีกดค้างได้</p><div class="row"><button class="btn" data-go="train">เข้าห้องฝึก</button><button class="btn pri" data-go="title">กลับ</button></div></div>');
  onKey=c=>{if(c=='Escape'||c=='Enter'){showTitle();return true}}}
 GO.how=showHow;
 
@@ -2068,7 +2068,7 @@ GO.pick=i=>{const r=pickList&&pickList[+i];if(!r)return;giveRelic(r.id,r.tier);i
 function showEnd(win,cores){
  modal='end';$('hud').hidden=true;$('tip').hidden=true;hideCine();
  const rooms=run.idx+(win?1:0);
- showOv('<div class="pn end '+(win?'win':'lose')+'"><h3>'+(win?'กู้ระบบสำเร็จ!':'ระบบล่ม')+'</h3><p>'+(win?'ดีบักเกอร์เอาชนะไวรัสทั้ง 10 สายพันธุ์ ระบบกลับมาเสถียรอีกครั้ง':'ดีบักเกอร์ถูกกำจัดในโซน '+(run.z+1)+' ลองใหม่ด้วยเรลิกชุดอื่น')+'</p><div class="sts"><span>ห้องที่ผ่าน<b>'+rooms+'/20</b></span><span>กำจัดไวรัส<b>'+run.kills+'</b></span><span>บอสที่โค่น<b>'+run.bosses+'/10</b></span><span>ตอบถูก/ผิด<b>'+run.right+'/'+run.wrong+'</b></span><span>เวลา<b>'+mmss(run.time)+'</b></span><span>เลือดที่เสีย<b>'+run.dmgTaken+'</b></span></div>'+(win?LESSON:'')+scoreHtml()+'<p>ได้รับคอร์ <b>◈ '+cores+'</b> (รวม '+SAVE.cores+')</p><div class="row"><button class="btn pri" data-go="again">เล่นอีกครั้ง</button><button class="btn" data-go="title">หน้าหลัก</button></div></div>');
+ showOv('<div class="pn end '+(win?'win':'lose')+'"><h3>'+(win?'กู้ระบบสำเร็จ!':'ระบบล่ม')+'</h3><p>'+(win?'ดีบักเกอร์เอาชนะไวรัสทั้ง 10 สายพันธุ์ ระบบกลับมาเสถียรอีกครั้ง':'ดีบักเกอร์ถูกกำจัดในโซน '+(run.z+1)+' ลองใหม่ด้วยเรลิกชุดอื่น')+'</p><div class="sts"><span>ด่านที่ผ่าน<b>'+stagesOf(rooms)+'/10</b></span><span>กำจัดไวรัส<b>'+run.kills+'</b></span><span>บอสที่โค่น<b>'+run.bosses+'/10</b></span><span>ตอบถูก/ผิด<b>'+run.right+'/'+run.wrong+'</b></span><span>เวลา<b>'+mmss(run.time)+'</b></span><span>เลือดที่เสีย<b>'+run.dmgTaken+'</b></span></div>'+(win?LESSON:'')+scoreHtml()+'<p>ได้รับคอร์ <b>◈ '+cores+'</b> (รวม '+SAVE.cores+')</p><div class="row"><button class="btn pri" data-go="again">เล่นอีกครั้ง</button><button class="btn" data-go="title">หน้าหลัก</button></div></div>');
  onKey=c=>{if(c=='Enter'||c=='Space'){GO.again();return true}}}
 GO.again=()=>{const c=P.ci;startRun(c)};
 
@@ -2599,7 +2599,7 @@ function trSteps(){const t=isTouch();return[
  {h:'ใช้สกิล',d:t?'กดปุ่ม<b>สกิล</b> (2 ปุ่มข้างปุ่มโจมตี) สกิลใช้พลังงานแถบสีฟ้า ตีศัตรูโดนเพื่อชาร์จ':'กด '+kcT('Q')+' หรือ '+kcT('E')+' ใช้สกิล สกิลใช้พลังงานแถบสีฟ้า ตีศัตรูโดนเพื่อชาร์จ',go:()=>{P.en=100;P.cd1=P.cd2=0;P.did.skill=0},ok:()=>P.did.skill},
  {h:'ฟื้นเลือด',d:t?'เลือดลดแล้ว! กดปุ่ม<b>ชุดซ่อมแซม</b> (รูปกากบาท) เพื่อฟื้นเลือด 40%':'เลือดลดแล้ว! กด '+kcT('R')+' ใช้ชุดซ่อมแซม ฟื้นเลือด 40% (มีจำนวนจำกัด)',go:()=>{P.hp=Math.round(P.mhp*.45);P.kits=Math.max(P.kits,1);P.did.kit=0},ok:()=>P.did.kit},
  {h:'สู้จริง',d:'ไวรัสมาแล้ว 4 ตัว! ใช้ทุกอย่างที่ฝึกมากำจัดให้หมด',go:()=>trSpawn(['mite','mite','bat','mite']),ok:()=>trClear(),bar:()=>TR.n?1-E.filter(e=>!e.dead).length/TR.n:0},
- {h:'พร้อมผจญภัยแล้ว!',d:'<span class="trl">ในเกมจริง: กำจัดไวรัสให้หมดห้อง → เลือกเรลิกเสริมพลัง → เดินเข้าประตูมุมขวา</span><span class="trl">ทุกโซนมีบอส โค่นแล้วจะมี<b>ควิซ 1 ข้อ</b> · <b>คะแนนสอบ</b>มาจากควิซเหล่านี้ (เต็ม 10)</span>',go:()=>{},ok:()=>false,last:1}]}
+ {h:'พร้อมผจญภัยแล้ว!',d:'<span class="trl">ในเกมจริง: กำจัดไวรัสให้ครบทุกคลื่น → เลือกเรลิกเสริมพลัง → สนามจะกลายเป็นลานบอส</span><span class="trl">ทุกโซนมีบอส โค่นแล้วจะมี<b>ควิซ 1 ข้อ</b> · <b>คะแนนสอบ</b>มาจากควิซเหล่านี้ (เต็ม 10)</span>',go:()=>{},ok:()=>false,last:1}]}
 function trSpawn(list){
  TR.n=list.length;list.forEach((ty,i)=>{const a=(i/list.length)*6.283+.6,r=list.length>1?95:70,x=cl(P.x+Math.cos(a)*r+40,-room.R+30,room.R-30),y=cl(P.y+Math.sin(a)*r-40,-room.R+30,room.R-30);
   const e=mkE(ty,x,y);e.hp=e.mhp=Math.max(8,Math.round(e.mhp*.6));e.dm=0;E.push(e);burst(x,y,10,10,'#35e0ff');puff(x,y,8,'#9fe8ff')});sfx('zap')}
@@ -2829,6 +2829,87 @@ bossCleared=function(){
  onKey=c=>{if(c=='Enter'||c=='Space'||c=='KeyJ'||c=='KeyZ'){dlgNext();return true}if(c=='Escape'){GO.dlgSkip();return true}}};
 GO.dlgNext=()=>dlgNext();
 GO.dlgSkip=()=>{if(!DLG.on)return;sfx('ui');dlgEnd()};
+
+/* ================= 10 stages: the wave room turns into the boss arena ================= */
+/* Each zone is one stage. After the last wave and the relic pick, the room transforms where the player
+   stands: boxes sink into the floor, the edges of the field close in and the floor turns into the boss
+   arena, then the boss drops in. Only the move to the next zone fades to black.
+   Internally the run still counts two rooms per zone (run.idx 0..19), so saves, co-op packets and scores
+   keep working; only what the player sees counts stages.
+   Also here: shorter waves that spawn close to the player, and a small buff for Patch and Daemon. */
+
+/* ---------- small buff for Patch and Daemon (Root unchanged) ---------- */
+(()=>{const p=CH.find(c=>c.id=='patch'),d=CH.find(c=>c.id=='daemon');
+ if(p){p.hp=110;p.atk=11}
+ if(d){d.hp=95;d.atk=8.8}})();
+
+/* ---------- waves: fewer, smaller, close to the player ---------- */
+makeWaves=function(){
+ const z=room.z,idx=room.idx,ws=[],first=idx==0&&!SAVE.tut,nW=2,base=4+z*1.2;
+ for(let w=0;w<nW;w++){let b=first?(w?4:3):base*(.85+w*.25);if(room.elite&&w==nW-1)b*=.6;const list=[];
+  while(b>0){let ty=first?'mite':pk(pools(z));const c=ET[ty].cost;if(c>b+1.2)ty='mite';list.push({type:ty});b-=ET[ty].cost}
+  if(room.elite&&w==nW-1)list.unshift({type:pk(z>=4?['troj','spit','bat','eye']:['troj','spit','bat']),elite:1});ws.push(list)}
+ return ws};
+/* a spot 55-115 px from a living player (either player in co-op), on open floor */
+function nearSpot(){
+ const tg=(typeof coopAlive=='function'&&coopAlive()&&(P.dead||R()<.5))?RPX:P,L=room.R-26;
+ for(let k=0;k<40;k++){const a=R()*6.283,d=rnd(55,115),x=cl(tg.x+Math.cos(a)*d,-L,L),y=cl(tg.y+Math.sin(a)*d,-L,L);
+  if(Math.hypot(x-P.x,y-P.y)>42&&!inOb(x,y,16))return[x,y]}
+ return freeSpot(90)}
+spawnWave=function(){
+ const list=room.waves[room.wave++];room.waveT=.7;
+ list.forEach((it,i)=>{const[x,y]=nearSpot();SQ.push({t:.6+i*.12,x,y,type:it.type,elite:it.elite})});
+ if(room.waves.length>1&&room.type!='boss')toast('คลื่นที่ '+room.wave+'/'+room.waves.length,'');sfx('warn')};
+
+/* ---------- transformation into the boss arena ---------- */
+const MORPH_T=3.1;
+const morphOK=()=>room&&room.type=='fight'&&!(typeof NET!='undefined'&&NET.on&&NET.role=='g');
+function startMorph(){
+ const z=room.z,nidx=run.idx+1,R2=190;
+ room.state='morph';room.door=false;room.mt=0;room.R0=room.R;
+ room.mf=mkFloor(z,R2,nidx*31+z*7+1);/* the same floor startRoom will build for the boss room */
+ for(const o of room.ob)o.h0=o.h;for(const o of room.bp)o.h0=o.h;
+ mMode=0;sfx('warn');shake=Math.max(shake,3);toast('สภาพแวดล้อมกำลังเปลี่ยน...','ลานต่อสู้ของบอสกำลังก่อตัว')}
+function morphK(){return cl(room.mt/MORPH_T,0,1)}
+function morphR(){const k=easeIO(cl((room.mt-.5)/2.1,0,1));return lerp(room.R0,190,k)}
+function updMorph(dt){
+ room.mt+=dt;const t=room.mt;
+ const sk=cl(t/1.3,0,1);for(const o of room.ob)o.h=o.h0*(1-sk*sk);room.ob=room.ob.filter(o=>o.h>.8);
+ const bk=cl((t-.3)/1.6,0,1);for(const o of room.bp)o.h=o.h0*(1-bk*bk);/* the pillars around the old field sink too */
+ if(Math.floor((t-dt)*2.2)!=Math.floor(t*2.2)){const r=morphR();ringFX(0,0,r,r*.2,ZN[room.z].c);sfx('zap');shake=Math.max(shake,2)}
+ const r=morphR()-12;P.x=cl(P.x,-r,r);P.y=cl(P.y,-r,r);/* the closing edge herds the player inward */
+ if(t>=MORPH_T)finishMorph()}
+function finishMorph(){
+ const px=P.x,py=P.y,cx=cam.x,cy=cam.y,lim=190-14;
+ startRoom(run.idx+1);
+ P.x=cl(px,-lim,lim);P.y=cl(py,-lim,lim);P.lx=P.x;P.ly=P.y;cam.x=cx;cam.y=cy;
+ for(const o of room.bp){o.h1=o.h;o.h=0}room.riseT=gt;/* the arena's own pillars rise once the boss room exists */
+ flashV=.45;flashC='#ffffff';shake=Math.max(shake,6);sfx('boom')}
+const _updRoomS=updRoom;
+updRoom=function(dt){if(room&&room.state=='morph'){updMorph(dt);return}return _updRoomS(dt)};
+/* the closing edge and the arena floor fading in, drawn right after the old floor */
+const _drawHazardsS=drawHazards;
+drawHazards=function(){
+ if(room&&room.riseT!=null){const k=easeIO(cl((gt-room.riseT)/1.1,0,1));for(const o of room.bp)if(o.h1!=null)o.h=o.h1*k;if(k>=1)room.riseT=null}
+ if(room&&room.state=='morph'&&room.mf){
+  const k=morphK(),r=morphR(),R0=room.R0+40,Z=ZN[room.z];
+  const sq=s=>[pj(-s,-s),pj(s,-s),pj(s,s),pj(-s,s)];
+  g.save();g.globalAlpha=Math.min(.9,k*1.4);g.fillStyle='#03040a';g.beginPath();
+  for(const pts of [sq(R0),sq(r).reverse()]){pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
+  g.fill('evenodd');g.restore();
+  const fa=easeIO(cl((room.mt-.9)/1.9,0,1));if(fa>0){const F=room.mf,o=pj(0,0);g.globalAlpha=fa;g.drawImage(F.c,o[0]-F.ox,o[1]-F.oy);g.globalAlpha=1}
+  g.globalAlpha=.6+.4*Math.sin(gt*14);outline(sq(r),Z.c);g.globalAlpha=1}
+ return _drawHazardsS()};
+const _drawPortalS=drawPortal;
+drawPortal=function(){if(room&&room.state=='morph')return;return _drawPortalS()};
+
+/* ---------- what the player sees: stages, not rooms ---------- */
+const _updateHudRoomS=updateHudRoom;
+updateHudRoom=function(){
+ _updateHudRoomS();const K=KB[room.z],boss=room.type=='boss';
+ $('zn').innerHTML='<small>ด่าน '+(room.z+1)+'/10'+(boss?' · บอส':'')+'</small>'+K.zn;
+ let h='';for(let i=0;i<10;i++)h+='<span class="'+(i<room.z?'d':i==room.z?'c':'')+'"></span>';$('prog').innerHTML=h};
+const stagesOf=n=>Math.floor((n||0)/2);
 
 /* ================= select-card preview ================= */
 function drawSelCards(){
