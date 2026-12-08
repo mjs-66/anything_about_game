@@ -1487,7 +1487,7 @@ function clearRoom(){room.state='clear';room.ct=.9;sfx('good');toast('ห้อ�
 function bossDie(b){
  b.dead=1;room.state='bossdie';room.bt=0;room.bx=0;PR=[];HZ=[];SQ=[];room.dark=0;room.sw=null;room.bk=null;P.lock={};
  for(const e of E)if(!e.boss&&!e.dead){e.dead=1;burst(e.x,e.y,e.alt+8,8,'#fff')}
- hs=.5;flashV=.6;flashC='#fff';shake=12;sfx('boom');mMode=0;run.bosses++;{const d=room.dieAt||b;vfx('darkExp',d.x,d.y,d.alt+d.h*.4)}}
+ hs=.5;flashV=.6;flashC='#fff';shake=5;sfx('boom');mMode=0;run.bosses++;{const d=room.dieAt||b;vfx('darkExp',d.x,d.y,d.alt+d.h*.4)}}
 function updRoom(dt){
  room.t+=dt;
  if(room.state=='fight'){
@@ -1500,7 +1500,7 @@ function updRoom(dt){
   if(room.bk){const k=room.bk;if(!Object.values(P.lock).some(v=>v>0))room.bk=null;else if(Math.hypot(P.x-k.x,P.y-k.y)<20){room.bk=null;P.lock={};heal(P.mhp*.08);sfx('heal');ringFX(P.x,P.y,4,36,'#7dd3fc');toast('กู้คืนจาก Backup สำเร็จ','3-2-1 BACKUP');vfx('collect',P.x,P.y,16,{palette:VP().water})}}}
  else if(room.state=='bossdie'){
   room.bt+=dt;room.bx+=dt;const b=room.dieAt||room.boss;
-  if(room.bx>.12){room.bx=0;burst(b.x+rnd(-20,20),b.y+rnd(-20,20),b.alt+rnd(0,b.h),10,pk(['#fff','#ffe27a','#ff7a2a']),140);sfx('kill');shake=Math.max(shake,4)}
+  if(room.bx>.12){room.bx=0;burst(b.x+rnd(-20,20),b.y+rnd(-20,20),b.alt+rnd(0,b.h),10,pk(['#fff','#ffe27a','#ff7a2a']),140);sfx('kill');shake=Math.max(shake,1.5)}
   if(room.bt>2.3){room.state='quiz';E=[];bossCleared()}}
  else if(room.state=='clear'){room.ct-=dt;if(room.ct<=0){room.state='reward';openReward(room.elite?[38,50,12]:[66,30,4],()=>{if(morphOK()){startMorph();return}room.state='open';room.door=true;sfx('door');vfx('portal',room.exit.x,room.exit.y,0,{palette:VP().cyber});toast('ประตูเปิดแล้ว','ไปที่ทางออกมุมขวา →')})}}
  else if(room.state=='open'){if(room.door&&Math.hypot(P.x-room.exit.x,P.y-room.exit.y)<24&&!room.leaving){room.leaving=1;doFade(()=>startRoom(run.idx+1))}}}
@@ -2574,7 +2574,7 @@ function netInit(){
    if(st=='fight'||st=='boss'){room.t+=dt;room.dark=Math.max(0,room.dark-dt);
     if(hw&&hw.ri===run.idx){
      if(st=='fight'&&(hw.rs=='clear'||hw.rs=='reward'||hw.rs=='open')){E=[];PR=PR.filter(q=>!q.rem);HZ=[];clearRoom()}
-     else if(st=='boss'&&(hw.rs=='bossdie'||hw.rs=='quiz')){const b=NET.dz||room.boss||{x:0,y:0,alt:0,h:40};room.dieAt=b;room.state='bossdie';room.bt=0;room.bx=0;PR=PR.filter(q=>!q.rem);HZ=[];room.sw=null;room.bk=null;P.lock={};for(const e of E)if(!e.boss)e.dead=1;hs=.4;flashV=.6;flashC='#fff';shake=12;sfx('boom');mMode=0;try{vfx('darkExp',b.x,b.y,(b.alt||0)+(b.h||40)*.4)}catch(_){}}}
+     else if(st=='boss'&&(hw.rs=='bossdie'||hw.rs=='quiz')){const b=NET.dz||room.boss||{x:0,y:0,alt:0,h:40};room.dieAt=b;room.state='bossdie';room.bt=0;room.bx=0;PR=PR.filter(q=>!q.rem);HZ=[];room.sw=null;room.bk=null;P.lock={};for(const e of E)if(!e.boss)e.dead=1;hs=.4;flashV=.6;flashC='#fff';shake=5;sfx('boom');mMode=0;try{vfx('darkExp',b.x,b.y,(b.alt||0)+(b.h||40)*.4)}catch(_){}}}
     return}
    return _updRoom(dt)}
   _updRoom(dt);

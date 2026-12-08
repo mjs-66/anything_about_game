@@ -275,5 +275,9 @@ html = R(html, "/* ================= select-card preview ================= */", 
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'balance.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 # ---- v3.29: boss entrance inside the arena (no separate boss cutscene) ----
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'intro.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.30: gentler screen shake when a boss is defeated (12 -> 5 on the kill, 4 -> 1.5 during the explosions) ----
+html = R(html, "shake=12;sfx('boom');mMode=0;run.bosses++", "shake=5;sfx('boom');mMode=0;run.bosses++")
+html = R(html, "shake=12;sfx('boom');mMode=0;try{vfx('darkExp'", "shake=5;sfx('boom');mMode=0;try{vfx('darkExp'")
+html = R(html, "sfx('kill');shake=Math.max(shake,4)}", "sfx('kill');shake=Math.max(shake,1.5)}")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
