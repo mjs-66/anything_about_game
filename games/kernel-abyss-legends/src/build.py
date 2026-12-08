@@ -279,5 +279,8 @@ html = R(html, "/* ================= select-card preview ================= */", 
 html = R(html, "shake=12;sfx('boom');mMode=0;run.bosses++", "shake=5;sfx('boom');mMode=0;run.bosses++")
 html = R(html, "shake=12;sfx('boom');mMode=0;try{vfx('darkExp'", "shake=5;sfx('boom');mMode=0;try{vfx('darkExp'")
 html = R(html, "sfx('kill');shake=Math.max(shake,4)}", "sfx('kill');shake=Math.max(shake,1.5)}")
+# ---- v3.31: new basic-attack combos (Patch spin finisher, Daemon stabs + charged stab, Root 6-hit ground slam) ----
+html = R(html, "const a=Math.atan2(P.ay,P.ax),cone=cf.big?1.9:1.3;", "const a=Math.atan2(P.ay,P.ax),cone=cf.cone!=null?cf.cone:cf.spin?9:cf.big?1.9:1.3;")
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'combat.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))

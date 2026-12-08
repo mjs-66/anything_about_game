@@ -11,4 +11,6 @@ import * as portal from "./pixelfx-main/src/fx/spawn/spawn-portal.js";
 import * as collect from "./pixelfx-main/src/fx/pickups/collect-burst.js";
 import * as slash from "./pixelfx-main/src/fx/melee/sword-slash.js";
 import * as heal from "./pixelfx-main/src/fx/holy/heal.js";
-window.PFX = { createFrame, clearFrame, createFx, composite, PAL, E: { hitSpark, critHit, zapHit, plasma, implosion, darkExp, groundSlam, emp, portal, collect, slash, heal } };
+import * as thrust from "./pixelfx-main/src/fx/melee/thrust.js";
+import * as spinSlash from "./pixelfx-main/src/fx/melee/spin-slash.js";
+window.PFX = { createFrame, clearFrame, createFx, composite, PAL, E: { hitSpark, critHit, zapHit, plasma, implosion, darkExp, groundSlam, emp, portal, collect, slash, heal, thrust, spinSlash } };
