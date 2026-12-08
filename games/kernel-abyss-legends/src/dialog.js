@@ -1,0 +1,63 @@
+/* ================= boss dialogue: typewriter box with a talking portrait ================= */
+/* After a boss falls, its threat briefing plays as a retro RPG dialogue box instead of a text panel:
+   a black box with a thick white frame, a portrait on the left that bobs while it talks, and text that
+   types out one character at a time with a blip. The defeated virus speaks first (its quote, what it is,
+   what it does); the hero answers with how to defend against it. Then the quiz starts as before.
+   Enter / Space / J / click: finish the line, or go on. "ข้าม" skips to the quiz. */
+const DLG={on:0,pages:[],i:0,n:0,shown:0,t:0,raf:0,blip:0};
+const SEG=(()=>{try{const s=new Intl.Segmenter('th',{granularity:'grapheme'});return t=>[...s.segment(t)].map(x=>x.segment)}catch(e){return t=>Array.from(t)}})();
+/* split long text into pages of about `max` characters, breaking at spaces (Thai uses spaces between phrases) */
+function dlgSplit(text,max){
+ const out=[];let rest=text.trim();
+ while(rest.length>max){let cut=rest.lastIndexOf(' ',max);if(cut<max*.5)cut=max;out.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim()}
+ if(rest)out.push(rest);return out}
+function dlgScript(z){
+ const K=KB[z],hero=CH[selCh]||CH[0],B={who:'boss',name:K.bn},H={who:'hero',name:hero.t};
+ const pages=[];const add=(sp,text)=>{for(const p of dlgSplit(text,135))pages.push(Object.assign({text:p},sp))};
+ add(B,K.b);
+ add(B,'ข้าคือ '+K.th+'...');
+ add(B,K.k);
+ add(B,'ผลกระทบในไทย: '+K.imp);
+ add(H,'วิธีป้องกัน: '+K.def);
+ add(H,'จำไว้ให้ดี คำถามต่อไปมาจากเรื่องนี้');
+ return pages}
+function dlgPortrait(){
+ const c=ov.querySelector('.dlgp');if(!c||!DLG.on)return;const x=c.getContext('2d'),G=g,pg=DLG.pages[DLG.i];x.imageSmoothingEnabled=false;
+ x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
+ const talking=DLG.shown<DLG.n,t=DLG.t,bob=talking?Math.round(Math.sin(t*22)):Math.round(Math.sin(t*2.4)*.6),sq=talking?1+.05*Math.sin(t*22):1;
+ g=x;try{
+  x.save();x.translate(c.width/2,c.height-6+bob);x.scale(1/sq,sq);
+  if(pg.who=='boss'){const z=room.z,d=BD[z],s=Math.min(1.25,46/Math.max(d.w,d.h+(d.fly?10:0)));cdxBoss(z,0,d.fly?-6:0,s,false)}
+  else{x.scale(1.6,1.6);drawHero(selCh,0,0,1,{m:'idle',t:t})}
+  x.restore()}finally{g=G}}
+function dlgRender(){
+ const pg=DLG.pages[DLG.i];if(!pg)return;
+ DLG.g=SEG(pg.text);DLG.n=DLG.g.length;DLG.shown=0;DLG.acc=0;
+ const nm=ov.querySelector('.dlgn');if(nm)nm.textContent=pg.name;
+ const box=ov.querySelector('.dlgbox');if(box)box.classList.toggle('hero',pg.who=='hero');
+ const p=$('dlgtx');if(p)p.textContent='';const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=true;
+ const pc=ov.querySelector('.dlgpg');if(pc)pc.textContent=(DLG.i+1)+' / '+DLG.pages.length}
+function dlgTick(ts){
+ if(!DLG.on)return;DLG.raf=requestAnimationFrame(dlgTick);
+ const dt=Math.min(.05,(ts-(DLG.lt||ts))/1000);DLG.lt=ts;DLG.t+=dt;
+ if(DLG.shown<DLG.n){
+  DLG.acc+=dt*38;const p=$('dlgtx');
+  while(DLG.acc>=1&&DLG.shown<DLG.n){const ch=DLG.g[DLG.shown++];DLG.acc-=/[,.:!?…]/.test(ch)?6:1;
+   if(ch.trim()&&(DLG.blip++%2==0)){const pg=DLG.pages[DLG.i];tone(pg.who=='boss'?150+(room.z%4)*18:440,.035,'square',.03)}}
+  if(p)p.textContent=DLG.g.slice(0,DLG.shown).join('');
+  if(DLG.shown>=DLG.n){const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=false}}
+ dlgPortrait()}
+function dlgNext(){
+ if(!DLG.on)return;
+ if(DLG.shown<DLG.n){DLG.shown=DLG.n;const p=$('dlgtx');if(p)p.textContent=DLG.pages[DLG.i].text;const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=false;return}
+ sfx('ui');DLG.i++;if(DLG.i>=DLG.pages.length){dlgEnd();return}dlgRender()}
+function dlgEnd(){DLG.on=0;cancelAnimationFrame(DLG.raf);GO.qzStart()}
+bossCleared=function(){
+ modal='kn';const z=room.z,K=KB[z];sfx('good');const isNew=!(SAVE.codex&(1<<z));SAVE.codex|=1<<z;putSave();
+ DLG.pages=dlgScript(z);DLG.i=0;DLG.t=0;DLG.lt=0;DLG.on=1;
+ showOv('<div class="dlg" data-go="dlgNext"><div class="dlgtop"><span class="dlgtag">บอสถูกกำจัดแล้ว'+(isNew?' · บันทึกลงสารานุกรมแล้ว':'')+'</span><button class="dlgskip" data-go="dlgSkip">ข้าม ▶▶</button></div>'+
+  '<div class="dlgbox"><canvas class="dlgp" width="72" height="64"></canvas><div class="dlgt"><small class="dlgn"></small><p id="dlgtx" aria-live="polite"></p></div><i class="dlgnext" hidden>▼</i><small class="dlgpg"></small></div></div>','dlgscr');
+ dlgRender();cancelAnimationFrame(DLG.raf);DLG.raf=requestAnimationFrame(dlgTick);
+ onKey=c=>{if(c=='Enter'||c=='Space'||c=='KeyJ'||c=='KeyZ'){dlgNext();return true}if(c=='Escape'){GO.dlgSkip();return true}}};
+GO.dlgNext=()=>dlgNext();
+GO.dlgSkip=()=>{if(!DLG.on)return;sfx('ui');dlgEnd()};

@@ -27,4 +27,5 @@ python3 src/build.py side-scroller.html index.html
 | `sb.js` | ต่อ Supabase เมื่อเปิดนอก claude.ai |
 | `ui_css.txt`, `ui_js.txt`, `ui2.css`, `coop.css` | หน้าตา UI |
 | `pfx/pfx.bundle.js`, `pfx/entry.js`, `vfx.js`, `pfx2.js` | เอฟเฟกต์ pixelfx (MIT): เส้นฟันดาบตามสีตัวละคร แสงฮีล ประกายตอนไวรัสถูกกำจัด |
+| `dialog.js`, `dialog.css` | กล่องบทพูดหลังโค่นบอส: รูปบอสขยับตอนพูด ตัวอักษรขึ้นทีละตัวพร้อมเสียง |
 | `sbb/rt.bundle.js` | @supabase/realtime-js (MIT) |
