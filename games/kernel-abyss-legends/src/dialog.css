@@ -16,3 +16,8 @@
 .dlgnext[hidden]{display:none}
 .dlgpg{position:absolute;right:calc(var(--u)*22);bottom:calc(var(--u)*3.4);color:#8a8a8a;font:600 max(11px,calc(var(--fs)*.75)) var(--tx)}
 @media (prefers-reduced-motion:reduce){.dlgnext{animation:none}}
+/* auto-play briefing: no skip, a thin bar shows when the next page comes */
+.dlg.auto{cursor:default}
+.dlgauto{color:#b9c2d8;border-color:#6b7488}
+.dlgbar{position:absolute;left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);bottom:calc(var(--u)*1.2);height:calc(var(--u)*1);background:#1a1a1a;display:block}
+.dlgbar u{display:block;height:100%;width:0;background:#fff;transition:width .1s linear}

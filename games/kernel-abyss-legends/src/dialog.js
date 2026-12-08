@@ -3,7 +3,8 @@
    a black box with a thick white frame, a portrait on the left that bobs while it talks, and text that
    types out one character at a time with a blip. The defeated virus gasps a last line; then the player's
    hero explains the threat: what it is, its impact in Thailand and how to defend. Then the quiz starts.
-   Enter / Space / J / click: finish the line, or go on. "ข้าม" skips to the quiz. */
+   The briefing plays by itself and cannot be skipped. The boss entrance dialogue (intro.js) can be:
+   there, Enter / Space / J / click finish the line or go on, and "ข้าม" skips. */
 const DLG={on:0,pages:[],i:0,n:0,shown:0,t:0,raf:0,blip:0};
 const SEG=(()=>{try{const s=new Intl.Segmenter('th',{granularity:'grapheme'});return t=>[...s.segment(t)].map(x=>x.segment)}catch(e){return t=>Array.from(t)}})();
 /* split long text into pages of about `max` characters, breaking at spaces (Thai uses spaces between phrases) */
@@ -47,22 +48,26 @@ function dlgTick(ts){
   while(DLG.acc>=1&&DLG.shown<DLG.n){const ch=DLG.g[DLG.shown++];DLG.acc-=/[,.:!?…]/.test(ch)?6:1;
    if(ch.trim()&&(DLG.blip++%2==0)){const pg=DLG.pages[DLG.i];tone(pg.who=='boss'?150+(room.z%4)*18:440,.035,'square',.03)}}
   if(p)p.textContent=DLG.g.slice(0,DLG.shown).join('');
-  if(DLG.shown>=DLG.n){const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=false}}
+  if(DLG.shown>=DLG.n){const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=DLG.auto;DLG.hold=1.2+DLG.n*.028}}
+ else if(DLG.auto){DLG.hold-=dt;const b=ov.querySelector('.dlgbar u');if(b)b.style.width=Math.max(0,100-DLG.hold/(1.2+DLG.n*.028)*100)+'%';if(DLG.hold<=0)dlgAdvance()}
  dlgPortrait()}
+/* auto-play: once a page has typed out, wait long enough to read it (1.2 s + 0.028 s per character), then go on */
+function dlgAdvance(){DLG.i++;if(DLG.i>=DLG.pages.length){dlgEnd();return}dlgRender();const b=ov.querySelector('.dlgbar u');if(b)b.style.width='0%'}
 function dlgNext(){
- if(!DLG.on)return;
+ if(!DLG.on||DLG.auto)return;
  if(DLG.shown<DLG.n){DLG.shown=DLG.n;const p=$('dlgtx');if(p)p.textContent=DLG.pages[DLG.i].text;const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=false;return}
  sfx('ui');DLG.i++;if(DLG.i>=DLG.pages.length){dlgEnd();return}dlgRender()}
 function dlgEnd(){DLG.on=0;cancelAnimationFrame(DLG.raf);const f=DLG.onEnd||GO.qzStart;DLG.onEnd=null;f()}
 /* open a dialogue box: pages [{who:'boss'|'hero',name,text}], a label above the box, and what to do after the last page */
-function dlgOpen(pages,tag,onEnd){
- DLG.pages=pages;DLG.i=0;DLG.t=0;DLG.lt=0;DLG.on=1;DLG.onEnd=onEnd||null;
- showOv('<div class="dlg" data-go="dlgNext"><div class="dlgtop"><span class="dlgtag">'+tag+'</span><button class="dlgskip" data-go="dlgSkip">ข้าม ▶▶</button></div>'+
-  '<div class="dlgbox"><canvas class="dlgp" width="72" height="64"></canvas><div class="dlgt"><small class="dlgn"></small><p id="dlgtx" aria-live="polite"></p></div><i class="dlgnext" hidden>▼</i><small class="dlgpg"></small></div></div>','dlgscr');
+/* auto=true: the dialogue plays by itself and cannot be skipped or sped up (used for the threat briefing before the quiz) */
+function dlgOpen(pages,tag,onEnd,auto){
+ DLG.pages=pages;DLG.i=0;DLG.t=0;DLG.lt=0;DLG.on=1;DLG.onEnd=onEnd||null;DLG.auto=!!auto;
+ showOv('<div class="dlg'+(auto?' auto':'')+'" data-go="dlgNext"><div class="dlgtop"><span class="dlgtag">'+tag+'</span>'+(auto?'<span class="dlgtag dlgauto">อ่านให้จบ แล้วจะเข้าสู่คำถามเอง</span>':'<button class="dlgskip" data-go="dlgSkip">ข้าม ▶▶</button>')+'</div>'+
+  '<div class="dlgbox"><canvas class="dlgp" width="72" height="64"></canvas><div class="dlgt"><small class="dlgn"></small><p id="dlgtx" aria-live="polite"></p></div><i class="dlgnext" hidden>▼</i><small class="dlgpg"></small>'+(auto?'<i class="dlgbar"><u></u></i>':'')+'</div></div>','dlgscr');
  dlgRender();cancelAnimationFrame(DLG.raf);DLG.raf=requestAnimationFrame(dlgTick);
- onKey=c=>{if(c=='Enter'||c=='Space'||c=='KeyJ'||c=='KeyZ'){dlgNext();return true}if(c=='Escape'){GO.dlgSkip();return true}}}
+ onKey=c=>{if(c=='Enter'||c=='Space'||c=='KeyJ'||c=='KeyZ'){dlgNext();return true}if(c=='Escape'){if(!DLG.auto)GO.dlgSkip();return true}}}
 bossCleared=function(){
  modal='kn';const z=room.z,K=KB[z];sfx('good');const isNew=!(SAVE.codex&(1<<z));SAVE.codex|=1<<z;putSave();
- dlgOpen(dlgScript(z),'บอสถูกกำจัดแล้ว'+(isNew?' · บันทึกลงสารานุกรมแล้ว':''),GO.qzStart)};
+ dlgOpen(dlgScript(z),'บอสถูกกำจัดแล้ว'+(isNew?' · บันทึกลงสารานุกรมแล้ว':''),GO.qzStart,true)};
 GO.dlgNext=()=>dlgNext();
-GO.dlgSkip=()=>{if(!DLG.on)return;sfx('ui');dlgEnd()};
+GO.dlgSkip=()=>{if(!DLG.on||DLG.auto)return;sfx('ui');dlgEnd()};
