@@ -2655,11 +2655,18 @@ const easeIO=p=>.5-.5*Math.cos(Math.PI*p);
 
 /* ---------- 1. pixel-snapped camera ---------- */
 const _renderS=render;
+/* all screen shake is drawn at 55% strength; while a dialogue box or any menu is open there is none at all
+   (the game is paused then, so the shake would otherwise never wear off) */
+const SHAKE_K=.55;
 render=function(){
+ if((typeof DLG!='undefined'&&DLG.on)||(state=='play'&&modal))shake=0;/* also relic pick, quiz and pause, which freeze the game */
+ const s0=shake;shake=s0*SHAKE_K;
+ try{return renderS2()}finally{shake=s0}};
+function renderS2(){
  if(!(room&&(state=='play'||state=='end')))return _renderS();
  const cx=cam.x,cy=cam.y,sx=Math.round((cx-cy)*K1),sy=Math.round((cx+cy)*K2);
  cam.x=(sx/K1+sy/K2)/2;cam.y=(sy/K2-sx/K1)/2;
- try{_renderS()}finally{cam.x=cx;cam.y=cy}};
+ try{_renderS()}finally{cam.x=cx;cam.y=cy}}
 
 /* ---------- 2. enemy steering ---------- */
 function smAvoid(e,vx,vy){
