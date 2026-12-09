@@ -4,30 +4,41 @@
    arena, then the boss drops in. Only the move to the next zone fades to black.
    Internally the run still counts two rooms per zone (run.idx 0..19), so saves, co-op packets and scores
    keep working; only what the player sees counts stages.
-   Also here: two waves per stage that spawn close to the player, and a small buff for Patch and Daemon. */
+   Also here: a steady stream of viruses that spawn close to the player, and a small buff for Patch and Daemon. */
 
 /* ---------- small buff for Patch and Daemon (Root unchanged) ---------- */
 (()=>{const p=CH.find(c=>c.id=='patch'),d=CH.find(c=>c.id=='daemon');
  if(p){p.hp=110;p.atk=11}
  if(d){d.hp=95;d.atk=8.8}})();
 
-/* ---------- waves: two per stage, packed, close to the player ---------- */
+/* ---------- viruses: one stream per stage, close to the player ---------- */
+/* one stream of viruses per stage instead of numbered waves: about 60% arrive at once, the rest keep
+   coming two at a time (a pair every 1.6 s, sooner when the field is nearly empty) until all are out */
+const STREAM={first:.6,pair:2,gap:1.6,maxAlive:14};
 makeWaves=function(){
- const z=room.z,idx=room.idx,ws=[],first=idx==0&&!SAVE.tut,nW=2,base=8+z*2.2;/* bigger waves: about 8 per wave early, about 14 in zone 10 */
- for(let w=0;w<nW;w++){let b=first?(w?5:4):base*(.9+w*.25);if(room.elite&&w==nW-1)b*=.6;const list=[];
-  while(b>0){let ty=first?'mite':pk(pools(z));const c=ET[ty].cost;if(c>b+1.2)ty='mite';list.push({type:ty});b-=ET[ty].cost}
-  if(room.elite&&w==nW-1)list.unshift({type:pk(z>=4?['troj','spit','bat','eye']:['troj','spit','bat']),elite:1});ws.push(list)}
- return ws};
+ const z=room.z,idx=room.idx,first=idx==0&&!SAVE.tut,n=first?10:Math.round(16+z*1.6)+ri(0,2),list=[];/* 16-18 in zone 1, about 31 in zone 10 */
+ for(let i=0;i<n;i++)list.push({type:first?'mite':pk(pools(z))});
+ if(room.elite)list.push({type:pk(z>=4?['troj','spit','bat','eye']:['troj','spit','bat']),elite:1});/* the elite comes with the last pair */
+ return[list]};
 /* a spot 55-115 px from a living player (either player in co-op), on open floor */
 function nearSpot(){
  const tg=(typeof coopAlive=='function'&&coopAlive()&&(P.dead||R()<.5))?RPX:P,L=room.R-26;
  for(let k=0;k<40;k++){const a=R()*6.283,d=rnd(55,115),x=cl(tg.x+Math.cos(a)*d,-L,L),y=cl(tg.y+Math.sin(a)*d,-L,L);
   if(Math.hypot(x-P.x,y-P.y)>42&&!inOb(x,y,16))return[x,y]}
  return freeSpot(90)}
+function sqPush(it,delay){const[x,y]=nearSpot();SQ.push({t:delay,x,y,type:it.type,elite:it.elite})}
 spawnWave=function(){
- const list=room.waves[room.wave++];room.waveT=.7;
- list.forEach((it,i)=>{const[x,y]=nearSpot();SQ.push({t:.6+i*.12,x,y,type:it.type,elite:it.elite})});
- if(room.waves.length>1&&room.type!='boss')toast('คลื่นที่ '+room.wave+'/'+room.waves.length,'');sfx('warn')};
+ const list=room.waves[room.wave++]||[];room.waveT=.7;
+ const n=room.type=='fight'?Math.max(1,Math.ceil(list.length*STREAM.first)):list.length;
+ list.slice(0,n).forEach((it,i)=>sqPush(it,.6+i*.12));
+ room.pend=list.slice(n);room.pendT=STREAM.gap+1;sfx('warn')};
+/* keep the stream flowing; never let the room clear while viruses are still on their way */
+function streamTick(dt){
+ if(!room||room.state!='fight'||!room.pend||!room.pend.length)return;
+ const alive=E.filter(e=>!e.dead).length+SQ.length;room.pendT-=dt;
+ if((room.pendT<=0&&alive<STREAM.maxAlive)||alive<=2){
+  for(const it of room.pend.splice(0,STREAM.pair))sqPush(it,.35+R()*.25);
+  room.pendT=STREAM.gap;sfx('warn')}}
 
 /* ---------- transformation into the boss arena ---------- */
 const MORPH_T=3.1;
@@ -54,7 +65,7 @@ function finishMorph(){
  for(const o of room.bp){o.h1=o.h;o.h=0}room.riseT=gt;/* the arena's own pillars rise once the boss room exists */
  flashV=.45;flashC='#ffffff';shake=Math.max(shake,6);sfx('boom')}
 const _updRoomS=updRoom;
-updRoom=function(dt){if(room&&room.state=='morph'){updMorph(dt);return}return _updRoomS(dt)};
+updRoom=function(dt){if(room&&room.state=='morph'){updMorph(dt);return}streamTick(dt);return _updRoomS(dt)};
 /* the closing edge and the arena floor fading in, drawn right after the old floor */
 const _drawHazardsS=drawHazards;
 drawHazards=function(){
