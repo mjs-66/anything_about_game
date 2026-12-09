@@ -1,10 +1,10 @@
 /* ================= new basic-attack combos ================= */
 /* Patch: slash left, right, left, then one full spin that hits all around.
-   Daemon: stabs instead of slashes, with more reach and a narrow cone. Every 12 stabs charge a big stab:
+   Daemon: stabs instead of slashes, with more reach and a narrow cone. Every 6 stabs charge a big stab:
    the next attack lunges forward a little, reaches further and hits much harder.
    Root: hammer swings alternating left and right; the 6th blow slams the ground and sends a short
    shockwave forward. */
-const STABS_TO_CHARGE=12;
+const STABS_TO_CHARGE=6;
 (()=>{const P_=CH.find(c=>c.id=='patch'),D=CH.find(c=>c.id=='daemon'),R_=CH.find(c=>c.id=='root');
  if(P_)P_.st=[
   {d:.26,h0:.22,h1:.5,w:34,h:26,ox:2,dm:1,kb:70,lg:55,a0:-105,a1:45,r:21},
@@ -22,7 +22,7 @@ const STABS_TO_CHARGE=12;
   {d:.46,h0:.35,h1:.58,w:42,h:34,ox:2,dm:1.7,kb:190,lg:35,a0:70,a1:-130,r:32},
   {d:.46,h0:.35,h1:.58,w:42,h:34,ox:2,dm:1.8,kb:200,lg:35,a0:-145,a1:70,r:33},
   {d:.7,h0:.42,h1:.62,w:54,h:40,ox:4,dm:3,kb:300,lg:20,a0:-160,a1:85,r:36,big:1,quake:1,slam:1}];
- if(D)D.role+=' · แทงครบ 12 ครั้งได้แทงใหญ่'})();
+ if(D)D.role+=' · แทงครบ 6 ครั้งได้แทงใหญ่'})();
 const _startAtkC=startAtk;
 startAtk=function(step){
  const id=P&&CH[P.ci]?CH[P.ci].id:'';

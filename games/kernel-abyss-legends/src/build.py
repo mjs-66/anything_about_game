@@ -282,5 +282,11 @@ html = R(html, "sfx('kill');shake=Math.max(shake,4)}", "sfx('kill');shake=Math.m
 # ---- v3.31: new basic-attack combos (Patch spin finisher, Daemon stabs + charged stab, Root 6-hit ground slam) ----
 html = R(html, "const a=Math.atan2(P.ay,P.ax),cone=cf.big?1.9:1.3;", "const a=Math.atan2(P.ay,P.ax),cone=cf.cone!=null?cf.cone:cf.spin?9:cf.big?1.9:1.3;")
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'combat.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.32: attacking keeps full move speed; skills cancel a basic attack at once ----
+# During a swing the hero now walks at normal speed (the lunge is added on top), and Q/E fire at any
+# moment of a swing instead of only after the hit frame.
+html = R(html, "if(pr<cf.h1){const l=cf.lg*(1-pr*.6);p.vx=p.ax*l;p.vy=p.ay*l}else{p.vx*=Math.pow(.02,dt);p.vy*=Math.pow(.02,dt)}",
+ "{const tx=d?d[0]*mv*d[2]:0,ty=d?d[1]*mv*d[2]:0;if(pr<cf.h1){const l=cf.lg*(1-pr*.6);p.vx=tx+p.ax*l;p.vy=ty+p.ay*l}else{const k=Math.min(1,dt*16);p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k}}")
+html = R(html, "if(hit.S1&&pr>cf.h0)trySkill(1);else if(hit.S2&&pr>cf.h0)trySkill(2);", "if(hit.S1)trySkill(1);else if(hit.S2)trySkill(2);")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
