@@ -1,0 +1,16 @@
+import { createFrame, clearFrame, createFx, composite, PAL } from "./pixelfx-main/src/core/index.js";
+import * as hitSpark from "./pixelfx-main/src/fx/impacts/hit-spark.js";
+import * as critHit from "./pixelfx-main/src/fx/impacts/crit-hit.js";
+import * as zapHit from "./pixelfx-main/src/fx/lightning/zap-hit.js";
+import * as plasma from "./pixelfx-main/src/fx/explosions/plasma-explosion.js";
+import * as implosion from "./pixelfx-main/src/fx/explosions/implosion.js";
+import * as darkExp from "./pixelfx-main/src/fx/shadow/dark-explosion.js";
+import * as groundSlam from "./pixelfx-main/src/fx/impacts/ground-slam.js";
+import * as emp from "./pixelfx-main/src/fx/scifi/emp-blast.js";
+import * as portal from "./pixelfx-main/src/fx/spawn/spawn-portal.js";
+import * as collect from "./pixelfx-main/src/fx/pickups/collect-burst.js";
+import * as slash from "./pixelfx-main/src/fx/melee/sword-slash.js";
+import * as heal from "./pixelfx-main/src/fx/holy/heal.js";
+import * as thrust from "./pixelfx-main/src/fx/melee/thrust.js";
+import * as spinSlash from "./pixelfx-main/src/fx/melee/spin-slash.js";
+window.PFX = { createFrame, clearFrame, createFx, composite, PAL, E: { hitSpark, critHit, zapHit, plasma, implosion, darkExp, groundSlam, emp, portal, collect, slash, heal, thrust, spinSlash } };

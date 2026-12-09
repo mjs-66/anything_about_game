@@ -1,0 +1,10 @@
+{
+ "private": true,
+ "description": "Builds rt.bundle.js: npx esbuild rt.js --bundle --minify --format=iife --target=es2019 --outfile=rt.bundle.js --legal-comments=none",
+ "dependencies": {
+  "@supabase/realtime-js": "2.120.0"
+ },
+ "devDependencies": {
+  "esbuild": "0.28.2"
+ }
+}
