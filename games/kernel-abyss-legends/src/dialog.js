@@ -44,14 +44,14 @@ function dlgTick(ts){
  if(!DLG.on)return;DLG.raf=requestAnimationFrame(dlgTick);
  const dt=Math.min(.05,(ts-(DLG.lt||ts))/1000);DLG.lt=ts;DLG.t+=dt;
  if(DLG.shown<DLG.n){
-  DLG.acc+=dt*38;const p=$('dlgtx');
+  DLG.acc+=dt*(DLG.auto?56:38);/* the auto-played briefing types faster */const p=$('dlgtx');
   while(DLG.acc>=1&&DLG.shown<DLG.n){const ch=DLG.g[DLG.shown++];DLG.acc-=/[,.:!?…]/.test(ch)?6:1;
    if(ch.trim()&&(DLG.blip++%2==0)){const pg=DLG.pages[DLG.i];tone(pg.who=='boss'?150+(room.z%4)*18:440,.035,'square',.03)}}
   if(p)p.textContent=DLG.g.slice(0,DLG.shown).join('');
-  if(DLG.shown>=DLG.n){const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=DLG.auto;DLG.hold=1.2+DLG.n*.028}}
- else if(DLG.auto){DLG.hold-=dt;const b=ov.querySelector('.dlgbar u');if(b)b.style.width=Math.max(0,100-DLG.hold/(1.2+DLG.n*.028)*100)+'%';if(DLG.hold<=0)dlgAdvance()}
+  if(DLG.shown>=DLG.n){const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=DLG.auto;DLG.hold=.8+DLG.n*.018}}
+ else if(DLG.auto){DLG.hold-=dt;const b=ov.querySelector('.dlgbar u');if(b)b.style.width=Math.max(0,100-DLG.hold/(.8+DLG.n*.018)*100)+'%';if(DLG.hold<=0)dlgAdvance()}
  dlgPortrait()}
-/* auto-play: once a page has typed out, wait long enough to read it (1.2 s + 0.028 s per character), then go on */
+/* auto-play: once a page has typed out, wait long enough to read it (0.8 s + 0.018 s per character), then go on */
 function dlgAdvance(){DLG.i++;if(DLG.i>=DLG.pages.length){dlgEnd();return}dlgRender();const b=ov.querySelector('.dlgbar u');if(b)b.style.width='0%'}
 function dlgNext(){
  if(!DLG.on||DLG.auto)return;

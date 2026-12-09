@@ -2826,14 +2826,14 @@ function dlgTick(ts){
  if(!DLG.on)return;DLG.raf=requestAnimationFrame(dlgTick);
  const dt=Math.min(.05,(ts-(DLG.lt||ts))/1000);DLG.lt=ts;DLG.t+=dt;
  if(DLG.shown<DLG.n){
-  DLG.acc+=dt*38;const p=$('dlgtx');
+  DLG.acc+=dt*(DLG.auto?56:38);/* the auto-played briefing types faster */const p=$('dlgtx');
   while(DLG.acc>=1&&DLG.shown<DLG.n){const ch=DLG.g[DLG.shown++];DLG.acc-=/[,.:!?…]/.test(ch)?6:1;
    if(ch.trim()&&(DLG.blip++%2==0)){const pg=DLG.pages[DLG.i];tone(pg.who=='boss'?150+(room.z%4)*18:440,.035,'square',.03)}}
   if(p)p.textContent=DLG.g.slice(0,DLG.shown).join('');
-  if(DLG.shown>=DLG.n){const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=DLG.auto;DLG.hold=1.2+DLG.n*.028}}
- else if(DLG.auto){DLG.hold-=dt;const b=ov.querySelector('.dlgbar u');if(b)b.style.width=Math.max(0,100-DLG.hold/(1.2+DLG.n*.028)*100)+'%';if(DLG.hold<=0)dlgAdvance()}
+  if(DLG.shown>=DLG.n){const nx=ov.querySelector('.dlgnext');if(nx)nx.hidden=DLG.auto;DLG.hold=.8+DLG.n*.018}}
+ else if(DLG.auto){DLG.hold-=dt;const b=ov.querySelector('.dlgbar u');if(b)b.style.width=Math.max(0,100-DLG.hold/(.8+DLG.n*.018)*100)+'%';if(DLG.hold<=0)dlgAdvance()}
  dlgPortrait()}
-/* auto-play: once a page has typed out, wait long enough to read it (1.2 s + 0.028 s per character), then go on */
+/* auto-play: once a page has typed out, wait long enough to read it (0.8 s + 0.018 s per character), then go on */
 function dlgAdvance(){DLG.i++;if(DLG.i>=DLG.pages.length){dlgEnd();return}dlgRender();const b=ov.querySelector('.dlgbar u');if(b)b.style.width='0%'}
 function dlgNext(){
  if(!DLG.on||DLG.auto)return;
@@ -3119,6 +3119,28 @@ silArcDraw=function(id,C,S){
  const t=S.pt(th,S.R);g.fillStyle='#fff';g.fillRect(Math.round(t[0])-1,Math.round(t[1])-1,3,3);g.fillStyle=C.acc;
  for(let i=0;i<(S.big?6:3);i++){const q=S.pt(th+(i-1.5)*.25,S.R+3+i);g.fillRect(Math.round(q[0]),Math.round(q[1]),1,1)}
  g.globalAlpha=1};
+
+/* ================= difficulty curve and boss rhythm ================= */
+/* Viruses and bosses get 10% tougher with every stage, compounding: stage 1 x1.00, stage 2 x1.10,
+   stage 5 x1.46, stage 10 x2.36 more HP and damage, on top of the game's own zone scaling.
+   Bosses attack in chains (2 moves, 3 in phase 2) with only a short beat between moves, then take one
+   longer breather (1.6 s, 1.2 s in phase 2) where they walk or hover instead of attacking.
+   The Ransomware King keeps single, deliberate moves with a weighty pause between them. */
+const STAGE_UP=1.1;
+const stageMul=()=>Math.pow(STAGE_UP,run&&run.z||0);
+const _mkER=mkE;
+mkE=function(ty,x,y,el){const e=_mkER(ty,x,y,el);if(ty!='pop'&&ty!='decoy'){const k=stageMul();e.hp=e.mhp=Math.round(e.mhp*k);e.dm=Math.round(e.dm*k)}return e};
+const _mkBossR=mkBoss;
+mkBoss=function(z){const b=_mkBossR(z),k=stageMul();b.hp=b.mhp=Math.round(b.mhp*k);b.dm=b.dm*k;return b};
+function* bossLoop(b){
+ yield .5;
+ for(;;){
+  const king=b.z==9,chain=king?1:(b.p2?3:2);
+  for(let c=0;c<chain;c++){
+   const A=b.part?BA3B:BA[b.z],avail=A.length-(A.p2only&&!b.p2?1:0);let k;do{k=ri(0,avail-1)}while(k==b.lk&&avail>1);b.lk=k;b.idle=0;
+   yield*A[k](b);b.vx=b.vy=0;
+   if(c<chain-1){b.idle=0;yield .15}}
+  b.idle=1;yield king?(b.p2?1.15:1.45):(b.p2?1.2:1.6)}}
 
 /* ================= select-card preview ================= */
 function drawSelCards(){

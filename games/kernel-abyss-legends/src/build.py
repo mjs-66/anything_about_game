@@ -288,5 +288,7 @@ html = R(html, "/* ================= select-card preview ================= */", 
 html = R(html, "if(pr<cf.h1){const l=cf.lg*(1-pr*.6);p.vx=p.ax*l;p.vy=p.ay*l}else{p.vx*=Math.pow(.02,dt);p.vy*=Math.pow(.02,dt)}",
  "{const tx=d?d[0]*mv*d[2]:0,ty=d?d[1]*mv*d[2]:0;if(pr<cf.h1){const l=cf.lg*(1-pr*.6);p.vx=tx+p.ax*l;p.vy=ty+p.ay*l}else{const k=Math.min(1,dt*16);p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k}}")
 html = R(html, "if(hit.S1&&pr>cf.h0)trySkill(1);else if(hit.S2&&pr>cf.h0)trySkill(2);", "if(hit.S1)trySkill(1);else if(hit.S2)trySkill(2);")
+# ---- v3.33: +10% per stage for viruses and bosses, boss attack chains with longer breathers ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'rhythm.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
