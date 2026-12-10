@@ -13,10 +13,13 @@
 
 /* ---------- viruses: one stream per stage, close to the player ---------- */
 /* one stream of viruses per stage instead of numbered waves: about 60% arrive at once, the rest keep
-   coming two at a time (a pair every 1.6 s, sooner when the field is nearly empty) until all are out */
-const STREAM={first:.6,pair:2,gap:1.6,maxAlive:14};
+   coming two at a time (a pair every 1.4 s, sooner when the field is nearly empty, never above 24
+   on the field) until all are out.
+   The opening group is spread evenly around the whole room; the late arrivals pop up at random spots anywhere
+   on the map. */
+const STREAM={first:.6,pair:2,gap:1.4,maxAlive:24};
 makeWaves=function(){
- const z=room.z,idx=room.idx,first=idx==0&&!SAVE.tut,n=first?10:Math.round(16+z*1.6)+ri(0,2),list=[];/* 16-18 in zone 1, about 31 in zone 10 */
+ const z=room.z,idx=room.idx,first=idx==0&&!SAVE.tut,n=first?12:(room.elite?34:35),list=[];/* 35 viruses in every stage (the elite counts as one of them) */
  for(let i=0;i<n;i++)list.push({type:first?'mite':pk(pools(z))});
  if(room.elite)list.push({type:pk(z>=4?['troj','spit','bat','eye']:['troj','spit','bat']),elite:1});/* the elite comes with the last pair */
  return[list]};
@@ -26,18 +29,25 @@ function nearSpot(){
  for(let k=0;k<40;k++){const a=R()*6.283,d=rnd(55,115),x=cl(tg.x+Math.cos(a)*d,-L,L),y=cl(tg.y+Math.sin(a)*d,-L,L);
   if(Math.hypot(x-P.x,y-P.y)>42&&!inOb(x,y,16))return[x,y]}
  return freeSpot(90)}
-function sqPush(it,delay){const[x,y]=nearSpot();SQ.push({t:delay,x,y,type:it.type,elite:it.elite})}
+/* spread a group evenly around the whole room: slot i of n gets its own slice of angle, at 35-90% of the
+   room's half-size, away from the player and off the boxes */
+function spreadSpot(i,n){
+ const L=room.R-26;
+ for(let k=0;k<30;k++){const a=(i+R())/n*6.2832,d=room.R*rnd(.35,.9),x=cl(Math.cos(a)*d,-L,L),y=cl(Math.sin(a)*d,-L,L);
+  if(Math.hypot(x-P.x,y-P.y)>110&&!inOb(x,y,16))return[x,y]}
+ return freeSpot(110)}
+function sqPush(it,delay,far,i,n){const[x,y]=n?spreadSpot(i,n):far?freeSpot(70):nearSpot();SQ.push({t:delay,x,y,type:it.type,elite:it.elite})}
 spawnWave=function(){
  const list=room.waves[room.wave++]||[];room.waveT=.7;
  const n=room.type=='fight'?Math.max(1,Math.ceil(list.length*STREAM.first)):list.length;
- list.slice(0,n).forEach((it,i)=>sqPush(it,.6+i*.12));
+ list.slice(0,n).forEach((it,i)=>sqPush(it,.6+i*.05,0,i,n));/* the opening group surrounds the room instead of the player */
  room.pend=list.slice(n);room.pendT=STREAM.gap+1;sfx('warn')};
 /* keep the stream flowing; never let the room clear while viruses are still on their way */
 function streamTick(dt){
  if(!room||room.state!='fight'||!room.pend||!room.pend.length)return;
  const alive=E.filter(e=>!e.dead).length+SQ.length;room.pendT-=dt;
  if((room.pendT<=0&&alive<STREAM.maxAlive)||alive<=2){
-  for(const it of room.pend.splice(0,STREAM.pair))sqPush(it,.35+R()*.25);
+  for(const it of room.pend.splice(0,STREAM.pair))sqPush(it,.35+R()*.25,1);
   room.pendT=STREAM.gap;sfx('warn')}}
 
 /* ---------- transformation into the boss arena ---------- */
@@ -79,8 +89,8 @@ drawHazards=function(){
   const fa=easeIO(cl((room.mt-.9)/1.9,0,1));if(fa>0){const F=room.mf,o=pj(0,0);g.globalAlpha=fa;g.drawImage(F.c,o[0]-F.ox,o[1]-F.oy);g.globalAlpha=1}
   g.globalAlpha=.6+.4*Math.sin(gt*14);outline(sq(r),Z.c);g.globalAlpha=1}
  return _drawHazardsS()};
-const _drawPortalS=drawPortal;
-drawPortal=function(){if(room&&room.state=='morph')return;return _drawPortalS()};
+/* the old exit door is gone: every stage turns into the boss arena instead, so nothing is drawn in the corner */
+drawPortal=function(){};
 
 /* ---------- what the player sees: stages, not rooms ---------- */
 const _updateHudRoomS=updateHudRoom;

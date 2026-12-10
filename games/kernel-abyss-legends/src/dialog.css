@@ -21,3 +21,5 @@
 .dlgauto{color:#b9c2d8;border-color:#6b7488}
 .dlgbar{position:absolute;left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);bottom:calc(var(--u)*1.2);height:calc(var(--u)*1);background:#1a1a1a;display:block}
 .dlgbar u{display:block;height:100%;width:0;background:#fff;transition:width .1s linear}
+.dlgtr{display:flex;gap:calc(var(--u)*2.5);align-items:center}
+.dlgback{font-size:max(12px,calc(var(--fs)*.82))}

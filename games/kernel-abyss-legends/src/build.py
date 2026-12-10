@@ -264,7 +264,7 @@ html = R(html, "/* ================= select-card preview ================= */", 
 html = R(html, "</style>", open(os.path.join(S, 'dialog.css'), encoding='utf-8').read() + "</style>")
 # ---- v3.26: 10 stages; the wave room turns into the boss arena ----
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'stage.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
-html = R(html, "()=>{room.state='open';room.door=true;sfx('door');", "()=>{if(morphOK()){startMorph();return}room.state='open';room.door=true;sfx('door');")
+html = R(html, "()=>{room.state='open';room.door=true;sfx('door');", "()=>{if(morphOK()){startMorph();return}room.state='open';room.door=false;toast('รอสักครู่...','ลานต่อสู้ของบอสกำลังก่อตัว');return;room.door=true;sfx('door');")
 html = R(html, "BEST ROOM '+SAVE.best+'/20", "BEST STAGE '+stagesOf(SAVE.best)+'/10")
 html = R(html, "ห้องที่ผ่าน<b>'+rooms+'/20</b>", "ด่านที่ผ่าน<b>'+stagesOf(rooms)+'/10</b>")
 html = R(html, "ฝ่า 20 ห้อง (10 โซน × 2 ห้อง: ห้องต่อสู้ + ห้องบอส) สนามเป็นมุมมองไอโซเมตริก เดินอิสระได้ทุกทิศ กำจัดไวรัสให้หมดห้อง เลือกเรลิก 1 จาก 3 ชิ้น แล้วเดินไปทางออกที่มุมขวาของสนาม", "ฝ่า 10 ด่าน (1 ด่านต่อโซน) สนามเป็นมุมมองไอโซเมตริก เดินอิสระได้ทุกทิศ กำจัดไวรัสให้ครบทุกคลื่น เลือกเรลิก 1 จาก 3 ชิ้น แล้วสนามจะค่อยๆ กลายเป็นลานของบอสประจำด่าน")
@@ -290,5 +290,38 @@ html = R(html, "if(pr<cf.h1){const l=cf.lg*(1-pr*.6);p.vx=p.ax*l;p.vy=p.ay*l}els
 html = R(html, "if(hit.S1&&pr>cf.h0)trySkill(1);else if(hit.S2&&pr>cf.h0)trySkill(2);", "if(hit.S1)trySkill(1);else if(hit.S2)trySkill(2);")
 # ---- v3.33: +10% per stage for viruses and bosses, boss attack chains with longer breathers ----
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'rhythm.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.34: voice lines (ElevenLabs) embedded as base64 MP3, played in the briefing dialogue ----
+import json as _json, base64 as _b64
+VOM = _json.load(open(os.path.join(S, 'vo', 'manifest.json'), encoding='utf-8'))
+vtags, vmap = '', {}
+for i, v in enumerate(VOM):
+    vid = 'vo-%d' % (i + 1)
+    vtags += '<script type="application/octet-stream" id="%s">%s</script>\n' % (vid, _b64.b64encode(open(os.path.join(S, 'vo', v['file']), 'rb').read()).decode())
+    vmap[v['text']] = vid
+html = R(html, '<script type="application/octet-stream" id="trk-title">', vtags + '<script type="application/octet-stream" id="trk-title">')
+html = R(html, "/* ================= select-card preview ================= */", "const VOMAP=" + _json.dumps(vmap, ensure_ascii=False) + ";\n" + open(os.path.join(S, 'voice.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# music ducks under voice lines
+html = R(html, "const target=muted||document.hidden?0:BGM.vol;", "const target=muted||document.hidden?0:BGM.vol*(typeof voDuck=='function'?voDuck():1);")
+# basic attacks play their own swing sounds on the hit frame (combat.js), not the generic one at the start
+html = R(html, "sfx('swing');tutFlag('atk')", "tutFlag('atk')")
+# ---- v3.35: R is each hero's ultimate (30 s cooldown, 8 s buff); the repair kit moves to H ----
+html = R(html, "KeyR:'HL'", "KeyR:'UL'")
+html = R(html, "['HL','plus','R','#6dff9a',0]", "['HL','plus','H','#6dff9a',0],['UL',(C.ul?C.ul.ic:'bolt'),'R',(C.ul?C.ul.col:C.col),0]")
+html = R(html, "setSlot('HL',0,1,P.kits>0&&P.hp<P.mhp,P.kits);", "setSlot('HL',0,1,P.kits>0&&P.hp<P.mhp,P.kits);if(C.ul)setSlot('UL',P.ulT>0?0:(P.ulCd||0),C.ul.cd,P.ulT>0||!(P.ulCd>0),P.ulT>0?Math.ceil(P.ulT)+'s':'R');")
+html = R(html, "['R','ชุดซ่อมแซม ฟื้นเลือด 40% (หรือ H)']", "['R','สกิลอัลติเมต บัพแรง 8 วินาที คูลดาวน์ 30 วินาที'],['H','ชุดซ่อมแซม ฟื้นเลือด 40%']")
+html = R(html, "+c.s2.th+'</small></div></div></button>').join('');", "+c.s2.th+'</small></div></div>'+(c.ul?'<div class=\"sk2\">'+icoImg(c.ul.ic,c.col)+'<div><b>R · '+c.ul.n+'</b><small>'+c.ul.th+'</small></div></div>':'')+'</button>').join('');")
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'ultimate.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+html = R(html, "</style>", ".k-UL{order:5}.k-A{order:7}body.touch .k-UL{order:3}body.touch .k-HL{order:4}body.touch .k-DS{order:5}.slot.k-UL.rdy{box-shadow:0 0 calc(var(--u)*4) var(--uc,#ffd24a)}.slot.k-UL.ult-on{animation:ultFire .16s steps(2) infinite alternate}@keyframes ultFire{0%{box-shadow:0 0 0 calc(var(--u)*.8) var(--uc),0 calc(var(--u)*-1.5) calc(var(--u)*3.5) calc(var(--u)*1) var(--uc)}100%{box-shadow:0 0 0 calc(var(--u)*.8) #fff,0 calc(var(--u)*-2.5) calc(var(--u)*5) calc(var(--u)*1.5) var(--uc)}}.slot.k-UL.ult-on::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--uc) 60%,transparent),transparent 75%);animation:ultFlick .12s steps(2) infinite alternate;pointer-events:none}@keyframes ultFlick{to{opacity:.45}}#sk .slot{position:relative;z-index:1}#ultfire{position:absolute;z-index:0;pointer-events:none}#ultfire[hidden]{display:none}#ultfire i{position:absolute;width:38%;height:80%;margin-left:-19%;transform-origin:50% 100%;transform:translateY(-55%) scaleY(var(--h));border-radius:50% 50% 30% 30%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 85%,#fff 0 16%,color-mix(in srgb,var(--uc) 45%,#fff) 30%,var(--uc) 55%,color-mix(in srgb,var(--uc) 70%,transparent) 72%,transparent 82%);animation:ultTongue .22s steps(3) infinite alternate;filter:drop-shadow(0 0 3px var(--uc))}@keyframes ultTongue{0%{transform:translateY(-55%) scaleY(calc(var(--h)*.85)) scaleX(1.1)}100%{transform:translateY(-62%) scaleY(calc(var(--h)*1.25)) scaleX(.9)}}@media (prefers-reduced-motion:reduce){.slot.k-UL.ult-on,.slot.k-UL.ult-on::after,#ultfire i{animation:none}}\n</style>")
+# ---- v3.36: viruses spread around the room, only ~70% hunt at once ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'aggro.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.37: performance (cached virus sprites, fewer small pixelfx sparks in crowds) ----
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'perf.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.38: recorded sound samples (src/sfx/*.mp3) for Patch's swings, skills and ultimate ----
+import glob as _glob
+stags = ''
+for f in sorted(_glob.glob(os.path.join(S, 'sfx', '*.mp3'))):
+    stags += '<script type="application/octet-stream" id="smp-%s">%s</script>\n' % (os.path.splitext(os.path.basename(f))[0], _b64.b64encode(open(f, 'rb').read()).decode())
+html = R(html, '<script type="application/octet-stream" id="trk-title">', stags + '<script type="application/octet-stream" id="trk-title">')
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'samples.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))

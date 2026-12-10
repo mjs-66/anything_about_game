@@ -2,7 +2,7 @@
 const VFX={list:[],frame:null,cv:null,cx:null,img:null};
 const VP=()=>window.PFX&&PFX.PAL||{};
 function vfx(name,wx,wy,alt,o){
- try{if(!window.PFX||!PFX.E[name])return null;if(VFX.list.length>=22){const i=VFX.list.findIndex(v=>v.low);VFX.list.splice(i<0?0:i,1)}
+ try{if(!window.PFX||!PFX.E[name])return null;if((name=='hitSpark'||(o&&o.low))&&VFX.list.length>=9)return null;/* small sparks are skipped in a crowd: each effect costs a full-frame composite */if(VFX.list.length>=14){const i=VFX.list.findIndex(v=>v.low);VFX.list.splice(i<0?0:i,1)}
   const f=PFX.createFx(PFX.E[name],Object.assign({x:0,y:0,seed:ri(1,999999)},o||{}));const v={f,wx,wy,alt:alt||0,low:name=='hitSpark'};VFX.list.push(v);return v}catch(e){return null}}
 function vfxUpd(dt){for(const v of VFX.list)v.f.update(dt);VFX.list=VFX.list.filter(v=>!v.f.done())}
 function vfxDraw(){

@@ -7,9 +7,14 @@
 const STAGE_UP=1.1;
 const stageMul=()=>Math.pow(STAGE_UP,run&&run.z||0);
 const _mkER=mkE;
-mkE=function(ty,x,y,el){const e=_mkER(ty,x,y,el);if(ty!='pop'&&ty!='decoy'){const k=stageMul();e.hp=e.mhp=Math.round(e.mhp*k);e.dm=Math.round(e.dm*k)}return e};
+/* virus HP: with so many viruses per stage, each one carries only 40% of its earlier HP in stage 1,
+   easing down to 30% in stage 10 so late stages do not drag (on top of the 1.3x and the per-stage scaling) */
+const VIRUS_HP=()=>1.3*lerp(.40,.30,Math.min(1,(run&&run.z||0)/9));
+mkE=function(ty,x,y,el){const e=_mkER(ty,x,y,el);if(ty!='pop'&&ty!='decoy'){const k=stageMul();e.hp=e.mhp=Math.max(1,Math.round(e.mhp*k*VIRUS_HP()));e.dm=Math.round(e.dm*k)}return e};
 const _mkBossR=mkBoss;
-mkBoss=function(z){const b=_mkBossR(z),k=stageMul();b.hp=b.mhp=Math.round(b.mhp*k);b.dm=b.dm*k;return b};
+/* bosses carry 40% more HP now that every hero has an ultimate */
+const BOSS_HP=1.4;
+mkBoss=function(z){const b=_mkBossR(z),k=stageMul();b.hp=b.mhp=Math.round(b.mhp*k*BOSS_HP);b.dm=b.dm*k;return b};
 function* bossLoop(b){
  yield .5;
  for(;;){
