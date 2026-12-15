@@ -36,8 +36,30 @@ body.phone .slot.big{width:max(calc(var(--u)*31),62px);height:max(calc(var(--u)*
 #kbbar button{flex:none;font:700 15px var(--tx,sans-serif);color:#05060c;background:#ffd24a;border:0;border-radius:4px;padding:6px 14px}
 body.phone #ov .scr{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 body.phone #ov .scr>*{margin:auto}
+/* boss talk and the lesson after a boss stay at the bottom of the screen like on desktop, not centred */
+body.phone #ov .scr.dlgscr>*{margin:auto auto 0}
+body.phone #ov .scr.dlgscr{padding-bottom:calc(var(--u)*5 + env(safe-area-inset-bottom,0px))}
 body.phone .cc{font-size:.88em;padding:calc(var(--u)*4);gap:calc(var(--u)*1.6)}
 body.phone .cc canvas{width:calc(var(--u)*44);height:calc(var(--u)*42)}
 /* Netlify's free-plan "Powered by Netlify" badge (an iframe its edge injects into the page) covers the
    bottom-right corner where the attack button is, so it is hidden */
 #nl-badge-frame,#nl-hud-frame{display:none!important;pointer-events:none!important}
+/* phone title: keep the left column on the left (the generic .scr>* auto margin centred it under the logo) and fit it into a short landscape screen */
+/* the player box and menu sit at the bottom-left, below the logo line, never in the middle of the screen */
+body.phone #ov .scr.title{justify-content:flex-end;align-items:flex-start;gap:calc(var(--u)*3);padding:calc(var(--u)*20) calc(var(--u)*18) calc(var(--u)*20)}
+body.phone #ov .scr.title>*{margin:0}
+body.phone .scr.title .mechip,body.phone .scr.title .menu{width:44%;max-width:calc(var(--u)*200)}
+body.phone .scr.title .mechip{padding:calc(var(--u)*2) calc(var(--u)*3.5);gap:calc(var(--u)*3);font-size:.85em}
+body.phone .scr.title .mechip small{display:none}
+body.phone .scr.title .mechip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.phone .scr.title .mechip .mest{display:none}
+body.phone .scr.title .menu{gap:calc(var(--u)*2.2)}
+body.phone .scr.title .menu .btn{min-height:0!important;padding-top:calc(var(--u)*2.4);padding-bottom:calc(var(--u)*2.4)}
+body.phone .scr.title .menu .btn:nth-child(1){font-size:calc(var(--fs)*1.15)}
+body.phone .scr.title .menu .btn:nth-child(2),body.phone .scr.title .menu .btn:nth-child(3){font-size:var(--fs)}
+body.phone .scr.title .menu .btn:nth-child(n+4){font-size:calc(var(--fs)*.85)}
+body.phone .scr.title .ctl{display:none}
+body.phone .scr.title .foot{bottom:calc(var(--u)*3);font-size:calc(var(--fs)*.7)}
+body.phone .scr.title .logo{left:50%;top:calc(var(--u)*5)}
+body.phone .scr.title .logo h1{font-size:calc(var(--u)*21)}
+body.phone .scr.title .logo .tagl{font-size:calc(var(--fs)*.8)}

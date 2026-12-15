@@ -63,7 +63,10 @@ FS.init();
    the touch buttons hidden while a menu, quiz, relic choice or dialogue is open so they never cover it.
    Computers and tablets keep the normal layout. */
 const PHONE={
- is:()=>{const s=Math.min(screen.width||innerWidth,screen.height||innerHeight);return s<=520&&((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||'ontouchstart' in window)},
+ /* a touch device whose short side is phone-sized; the window is checked too because phones with a large
+    screen or a small display-zoom setting report a short side above 520 */
+ is:()=>{const t=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||'ontouchstart' in window;if(!t)return false;
+  const s=Math.min(screen.width||innerWidth,screen.height||innerHeight),w=Math.min(innerWidth,innerHeight);return s<=640||w<=640},
  bar:null,inp:null,
  sync(){document.body.classList.toggle('phone',PHONE.is());
   const ov=document.getElementById('ov'),cs=document.getElementById('cs'),ci=document.getElementById('cine');
