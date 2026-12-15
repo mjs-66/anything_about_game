@@ -323,5 +323,9 @@ for f in sorted(_glob.glob(os.path.join(S, 'sfx', '*.mp3'))):
     stags += '<script type="application/octet-stream" id="smp-%s">%s</script>\n' % (os.path.splitext(os.path.basename(f))[0], _b64.b64encode(open(f, 'rb').read()).decode())
 html = R(html, '<script type="application/octet-stream" id="trk-title">', stags + '<script type="application/octet-stream" id="trk-title">')
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'samples.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.39: no double-tap / pinch zoom on phones; full-screen button (screen.js) ----
+html = R(html, '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">', '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Kernel Abyss">')
+html = R(html, "</style>", open(os.path.join(S, 'screen.css'), encoding='utf-8').read() + "</style>")
+html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'screen.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))
