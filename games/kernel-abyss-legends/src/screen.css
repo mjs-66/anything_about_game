@@ -16,3 +16,28 @@
 #fstip .ic{color:#35e0ff;font-weight:700}
 #fstip small{display:block;color:#9fb0d0;font-size:.85em;margin-bottom:calc(var(--u)*3)}
 #fstip .btn{display:block;margin-left:auto;font-size:.95em;padding:calc(var(--u)*1.5) calc(var(--u)*6)}
+/* ---------- phone layout (body.phone, set by screen.js) ---------- */
+body.touch.uiopen #sk,body.touch.uiopen #pad{visibility:hidden;pointer-events:none}
+body.phone #wrap{--fs:max(11px,calc(var(--u)*5.4))}
+body.phone #ov .pn{max-width:96%;max-height:calc(100% - 10px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ padding:calc(var(--u)*6) calc(var(--u)*8);font-size:max(11px,calc(var(--u)*5.6))}
+body.phone #ov .scr{padding:4px 0;box-sizing:border-box}
+body.phone #ov input,body.phone #ov select,body.phone #ov textarea{font-size:16px}
+body.phone #sk{bottom:calc(var(--u)*4 + max(env(safe-area-inset-bottom),14px));right:calc(var(--u)*4 + env(safe-area-inset-right))}
+body.phone #pad{bottom:calc(var(--u)*4 + max(env(safe-area-inset-bottom),14px));left:calc(var(--u)*4 + env(safe-area-inset-left))}
+body.phone .slot{width:max(calc(var(--u)*23),46px);height:max(calc(var(--u)*23),46px)}
+body.phone .slot.big{width:max(calc(var(--u)*31),62px);height:max(calc(var(--u)*31),62px)}
+#kbbar{position:fixed;z-index:9999;box-sizing:border-box;padding:6px 10px;background:#0b1124;border:2px solid #35e0ff;border-radius:6px;color:#fff;font:15px/1.3 var(--tx,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#kbbar[hidden]{display:none}
+#kbbar small{display:block;color:#9fe9ff;font-size:12px}
+#kbbar div{display:flex;align-items:center;gap:8px}
+#kbbar span{flex:1;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left}
+#kbbar span.ph{color:#55607e}
+#kbbar button{flex:none;font:700 15px var(--tx,sans-serif);color:#05060c;background:#ffd24a;border:0;border-radius:4px;padding:6px 14px}
+body.phone #ov .scr{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.phone #ov .scr>*{margin:auto}
+body.phone .cc{font-size:.88em;padding:calc(var(--u)*4);gap:calc(var(--u)*1.6)}
+body.phone .cc canvas{width:calc(var(--u)*44);height:calc(var(--u)*42)}
+/* Netlify's free-plan "Powered by Netlify" badge (an iframe its edge injects into the page) covers the
+   bottom-right corner where the attack button is, so it is hidden */
+#nl-badge-frame,#nl-hud-frame{display:none!important;pointer-events:none!important}

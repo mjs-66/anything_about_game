@@ -472,6 +472,31 @@ body.nodev [data-go=dev]{display:none}
 #fstip .ic{color:#35e0ff;font-weight:700}
 #fstip small{display:block;color:#9fb0d0;font-size:.85em;margin-bottom:calc(var(--u)*3)}
 #fstip .btn{display:block;margin-left:auto;font-size:.95em;padding:calc(var(--u)*1.5) calc(var(--u)*6)}
+/* ---------- phone layout (body.phone, set by screen.js) ---------- */
+body.touch.uiopen #sk,body.touch.uiopen #pad{visibility:hidden;pointer-events:none}
+body.phone #wrap{--fs:max(11px,calc(var(--u)*5.4))}
+body.phone #ov .pn{max-width:96%;max-height:calc(100% - 10px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ padding:calc(var(--u)*6) calc(var(--u)*8);font-size:max(11px,calc(var(--u)*5.6))}
+body.phone #ov .scr{padding:4px 0;box-sizing:border-box}
+body.phone #ov input,body.phone #ov select,body.phone #ov textarea{font-size:16px}
+body.phone #sk{bottom:calc(var(--u)*4 + max(env(safe-area-inset-bottom),14px));right:calc(var(--u)*4 + env(safe-area-inset-right))}
+body.phone #pad{bottom:calc(var(--u)*4 + max(env(safe-area-inset-bottom),14px));left:calc(var(--u)*4 + env(safe-area-inset-left))}
+body.phone .slot{width:max(calc(var(--u)*23),46px);height:max(calc(var(--u)*23),46px)}
+body.phone .slot.big{width:max(calc(var(--u)*31),62px);height:max(calc(var(--u)*31),62px)}
+#kbbar{position:fixed;z-index:9999;box-sizing:border-box;padding:6px 10px;background:#0b1124;border:2px solid #35e0ff;border-radius:6px;color:#fff;font:15px/1.3 var(--tx,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#kbbar[hidden]{display:none}
+#kbbar small{display:block;color:#9fe9ff;font-size:12px}
+#kbbar div{display:flex;align-items:center;gap:8px}
+#kbbar span{flex:1;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left}
+#kbbar span.ph{color:#55607e}
+#kbbar button{flex:none;font:700 15px var(--tx,sans-serif);color:#05060c;background:#ffd24a;border:0;border-radius:4px;padding:6px 14px}
+body.phone #ov .scr{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.phone #ov .scr>*{margin:auto}
+body.phone .cc{font-size:.88em;padding:calc(var(--u)*4);gap:calc(var(--u)*1.6)}
+body.phone .cc canvas{width:calc(var(--u)*44);height:calc(var(--u)*42)}
+/* Netlify's free-plan "Powered by Netlify" badge (an iframe its edge injects into the page) covers the
+   bottom-right corner where the attack button is, so it is hidden */
+#nl-badge-frame,#nl-hud-frame{display:none!important;pointer-events:none!important}
 </style>
 <div id="wrap">
 <canvas id="cv" width="480" height="270"></canvas>
@@ -2207,7 +2232,7 @@ GO.cdx=i=>{cdxSel=+i;GO._cdxJump=1;showCodex()};
 const DEV={god:0,ci:0,taps:0,tapT:0};
 function devRun(){if(!run||state!='play'){SAVE.intro=1;SAVE.tut=1;startRun(DEV.ci)}hideOv();modal=null;paused=false;cine=null;if(CS){CS.onEnd=null;endCS()}}
 function showDev(){
- if(!DEVOK())return;const inRun=state=='play'&&run;modal='menu';
+ if(!DEVOK()){devGate();return}const inRun=state=='play'&&run;modal='menu';
  const hero=CH.map((c,i)=>'<button class="btn'+(DEV.ci==i?' pri':'')+'" data-go="devCi" data-arg="'+i+'">'+c.n+'</button>').join('');
  let zones='';for(let z=0;z<10;z++)zones+='<div class="dz"><small style="color:'+ZN[z].c+'">'+(z+1)+'</small><button class="btn" data-go="devRoom" data-arg="'+(z*2)+'">สู้</button><button class="btn" data-go="devRoom" data-arg="'+(z*2+1)+'">บอส</button></div>';
  const tg=(k,l,on)=>'<button class="btn'+(on?' pri':'')+'" data-go="'+k+'">'+l+(on?' : เปิด':'')+'</button>';
@@ -2239,7 +2264,7 @@ ov.addEventListener('click',e=>{if(!e.target.closest('.logo'))return;const n=per
    The publishable key is meant to live in the page; table policies allow only read + insert. */
 const SBC={url:'https://nhbesgmgrkjvgolkiuua.supabase.co',key:'sb_publishable_hj8x3dNxASE8oeYKegAsuQ_G39-fN4I'};
 const onClaude=()=>!!(window.claude&&window.claude.use);
-const DEVOK=()=>onClaude()||/dev/.test(location.hash);
+const DEVOK=()=>KAG.unlocked();/* developer tools need the password (guard.js) */
 async function sbRest(path,opt){
  opt=opt||{};const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
  try{
@@ -2294,6 +2319,73 @@ function sbJoin(name){
   const to=setTimeout(()=>rej({code:'upstream_error'}),12000);
   ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(to);ok=1;ch.track({lb:mine.lb||null}).catch(()=>{});tm=setInterval(send,40);res(api)}
    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(to);rej({code:st.toLowerCase()})}})})}
+
+/* ================= password gate for developer mode (#dev) and the teacher page (/teacher) ================= */
+/* The same file is used by the game (built in by build.py) and by teacher.html (pasted in by build.py).
+   - Only a PBKDF2-SHA256 hash of the password is stored here, never the password itself.
+   - A correct password unlocks for this browser tab (sessionStorage), so reloading does not ask again.
+   - 3 wrong passwords lock this device (localStorage): the box stops taking input, the player is sent back
+     to the normal game, and #dev / /teacher stay closed on this device from then on.
+   Note: this runs in the browser, so it keeps students out of the developer tools and the teacher page;
+   it is not server-side security (the score data itself is protected by the database rules). */
+const KAG=(()=>{
+ const HASH='75c1b7fd9f717a3725b4f851079fdc2e3aeff7064f561c565d3f4c0b45c1a843',SALT='kernel-abyss-guard-v1',ITER=150000,MAX=3;
+ const LK='ka-guard',OK='ka-guard-ok';
+ const st=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){return {}}};
+ const put=o=>{try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
+ const locked=()=>!!st().locked;
+ const unlocked=()=>{if(locked())return false;try{return sessionStorage.getItem(OK)==='1'}catch(e){return false}};
+ async function hash(pw){
+  const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(SALT),iterations:ITER},key,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+ let box=null;
+ function css(){if(document.getElementById('kag-css'))return;
+  if(!document.querySelector('link[href*="Press+Start+2P"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Press+Start+2P&display=swap';document.head.appendChild(l)}
+  const s=document.createElement('style');s.id='kag-css';s.textContent=
+  '#kag{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:rgba(3,5,14,.92);font-family:"Chakra Petch","Noto Sans Thai",Tahoma,sans-serif;padding:12px;box-sizing:border-box}'+
+  '#kag form{width:min(380px,100%);background:#0b1124;border:2px solid #35e0ff;border-radius:8px;padding:20px 22px;color:#e6ecff;box-shadow:0 0 30px rgba(53,224,255,.25)}'+
+  '#kag form{width:min(440px,100%);max-height:100%;overflow:auto;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(255,58,122,.16),transparent 60%),#0b1124}'+
+  '#kag .lg{margin:4px 0 16px;font-family:"Press Start 2P",monospace;line-height:1.15;user-select:none}'+
+  '#kag .lg small{display:block;font-size:9px;letter-spacing:3px;color:#35e0ff;margin-bottom:8px}'+
+  '#kag .lg b{display:block;font-weight:400;font-size:clamp(26px,8vw,40px);color:#fff;text-shadow:3px 3px 0 #ff3a7a,-2px -2px 0 #35e0ff}'+
+  '#kag .lg i{display:block;font-style:normal;font-size:clamp(12px,3.6vw,17px);letter-spacing:9px;color:#ffd24a;margin-top:8px;padding-left:9px}'+
+  '#kag h2{margin:0 0 6px;font-size:clamp(22px,6vw,28px);line-height:1.25;color:#ffd24a;font-weight:700}#kag p{margin:0 0 16px;font-size:16px;line-height:1.45;color:#c9d6f2}'+
+  '#kag input{text-align:center}'+
+  '@media (max-height:520px){#kag form{padding:12px 18px}#kag .lg{margin:0 0 8px}#kag .lg small{font-size:7px;margin-bottom:4px}#kag .lg b{font-size:20px;text-shadow:2px 2px 0 #ff3a7a,-1px -1px 0 #35e0ff}#kag .lg b br{display:none}#kag .lg i{font-size:10px;margin-top:4px}#kag h2{font-size:20px;margin-bottom:2px}#kag p{font-size:14px;margin-bottom:10px}}'+
+  '#kag input{width:100%;box-sizing:border-box;font-size:18px;padding:10px 12px;border-radius:6px;border:2px solid #3a4b7d;background:#05070f;color:#fff;outline:none}#kag input:focus{border-color:#35e0ff}'+
+  '#kag .row{display:flex;gap:8px;margin-top:12px}#kag button{flex:1;font:700 16px inherit;font-family:inherit;padding:10px;border-radius:6px;border:0;cursor:pointer}'+
+  '#kag .ok{background:#ffd24a;color:#05060c}#kag .no{background:#1c2547;color:#e6ecff}#kag button:disabled,#kag input:disabled{opacity:.45;cursor:not-allowed}'+
+  '#kag .msg{min-height:20px;margin-top:10px;font-size:14px;color:#ff8a9a}#kag .msg.good{color:#6dff9a}';
+  document.head.appendChild(s)}
+ const LOGO='<div class="lg" aria-label="Kernel Abyss Legends"><small>DEBUGGER PROTOCOL</small><b>KERNEL<br> ABYSS</b><i>LEGENDS</i></div>';
+ function close(){if(box){box.remove();box=null}}
+ function lockedBox(back){css();close();box=document.createElement('div');box.id='kag';
+  box.innerHTML='<form>'+LOGO+'<h2>เครื่องนี้ถูกล็อก</h2><p>ใส่รหัสผ่านผิดครบ '+MAX+' ครั้ง เครื่องนี้จึงเข้าหน้านี้ไม่ได้อีก</p><div class="msg">กำลังกลับไปหน้าเกม...</div></form>';
+  document.body.appendChild(box);setTimeout(back,2200)}
+ /* ask(onOk, opts): opts.title, opts.back() = where to go when cancelled or locked */
+ function ask(onOk,o){
+  o=o||{};const back=o.back||(()=>{close()});
+  if(unlocked()){onOk&&onOk();return}
+  if(locked()){lockedBox(back);return}
+  if(box)return;css();box=document.createElement('div');box.id='kag';
+  box.innerHTML='<form autocomplete="off">'+LOGO+'<h2>'+(o.title||'ต้องใส่รหัสผ่าน')+'</h2><p>'+(o.sub||'สำหรับผู้พัฒนาและครูเท่านั้น')+'</p>'+
+   '<input type="password" name="pw" placeholder="รหัสผ่าน" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="รหัสผ่าน">'+
+   '<div class="row">'+(o.noCancel?'':'<button type="button" class="no">ยกเลิก</button>')+'<button type="submit" class="ok">เข้าสู่ระบบ</button></div><div class="msg" role="status"></div></form>';
+  document.body.appendChild(box);
+  const f=box.querySelector('form'),inp=f.querySelector('input'),msg=f.querySelector('.msg'),ok=f.querySelector('.ok'),cn=f.querySelector('.no');
+  const left=()=>MAX-(st().fails||0);
+  if((st().fails||0)>0)msg.textContent='เหลือโอกาสอีก '+left()+' ครั้ง';
+  setTimeout(()=>{try{inp.focus()}catch(e){}},60);
+  if(cn)cn.onclick=()=>{close();back()};
+  ['keydown','keyup','keypress'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation()));
+  f.onsubmit=async e=>{e.preventDefault();if(locked())return;const v=inp.value;if(!v)return;ok.disabled=inp.disabled=true;msg.className='msg';msg.textContent='กำลังตรวจสอบ...';
+   let good=false;try{good=(await hash(v))===HASH}catch(err){good=false}
+   if(good){put({fails:0});try{sessionStorage.setItem(OK,'1')}catch(err){}msg.className='msg good';msg.textContent='ถูกต้อง';setTimeout(()=>{close();onOk&&onOk()},250);return}
+   const s=st();s.fails=(s.fails||0)+1;if(s.fails>=MAX)s.locked=1;put(s);inp.value='';
+   if(s.locked){msg.textContent='รหัสผิดครบ '+MAX+' ครั้ง เครื่องนี้ถูกล็อกแล้ว';if(cn)cn.disabled=true;setTimeout(()=>{close();back()},2200);return}
+   msg.textContent='รหัสไม่ถูกต้อง · เหลือโอกาสอีก '+left()+' ครั้ง';ok.disabled=inp.disabled=false;inp.focus()}}
+ return {ask,locked,unlocked,close}})();
 
 /* ================= player name · score · scoreboard ================= */
 /* Each run asks for a name, computes a score at the end and saves it.
@@ -2682,6 +2774,8 @@ function trSteps(){const t=isTouch();return[
  {h:'คอมโบ',d:t?'กดปุ่มโจมตี<b>ค้างไว้</b> จะฟันต่อเนื่องเป็นคอมโบ 3 จังหวะ':'กดโจมตี<b>รัว ๆ หรือค้างไว้</b> จะฟันต่อเนื่องเป็นคอมโบ 3 จังหวะ',go:()=>{},ok:()=>P.st=='atk'&&P.step>=2},
  {h:'ใช้สกิล',d:t?'กดปุ่ม<b>สกิล</b> (2 ปุ่มข้างปุ่มโจมตี) สกิลใช้พลังงานแถบสีฟ้า ตีศัตรูโดนเพื่อชาร์จ':'กด '+kcT('Q')+' หรือ '+kcT('E')+' ใช้สกิล สกิลใช้พลังงานแถบสีฟ้า ตีศัตรูโดนเพื่อชาร์จ',go:()=>{P.en=100;P.cd1=P.cd2=0;P.did.skill=0},ok:()=>P.did.skill},
  {h:'ฟื้นเลือด',d:t?'เลือดลดแล้ว! กดปุ่ม<b>ชุดซ่อมแซม</b> (รูปกากบาท) เพื่อฟื้นเลือด 40%':'เลือดลดแล้ว! กด '+kcT('H')+' ใช้ชุดซ่อมแซม ฟื้นเลือด 40% (มีจำนวนจำกัด)',go:()=>{P.hp=Math.round(P.mhp*.45);P.kits=Math.max(P.kits,1);P.did.kit=0},ok:()=>P.did.kit},
+ {h:'ท่าไม้ตาย',d:()=>{const u=CH[P.ci].ul;return (t?'กดปุ่ม <b>R</b> (ปุ่มรูปหน้าฮีโร่)':'กด '+kcT('R'))+' ใช้ท่าไม้ตาย'+(u?' <b>'+u.n+'</b>':'')+' แล้วกำจัดไวรัส 3 ตัวนี้'+(u?'<span class="trl">'+u.th+'</span>':'')+'<span class="trl">ระหว่างบัพ ปุ่ม R จะลุกเป็นไฟ</span>'},
+  go:()=>{P.ulCd=0;P.ulT=0;TR.ulSeen=0;trSpawn(['mite','mite','mite'])},ok:()=>{if(P.ulT>0)TR.ulSeen=1;return TR.ulSeen&&trClear()},bar:()=>(TR.ulSeen?.5:0)+(TR.n?.5*(1-E.filter(e=>!e.dead).length/TR.n):0)},
  {h:'สู้จริง',d:'ไวรัสมาแล้ว 4 ตัว! ใช้ทุกอย่างที่ฝึกมากำจัดให้หมด',go:()=>trSpawn(['mite','mite','bat','mite']),ok:()=>trClear(),bar:()=>TR.n?1-E.filter(e=>!e.dead).length/TR.n:0},
  {h:'พร้อมผจญภัยแล้ว!',d:'<span class="trl">ในเกมจริง: กำจัดไวรัสให้ครบทุกคลื่น → เลือกเรลิกเสริมพลัง → สนามจะกลายเป็นลานบอส</span><span class="trl">ทุกโซนมีบอส โค่นแล้วจะมี<b>ควิซ 1 ข้อ</b> · <b>คะแนนสอบ</b>มาจากควิซเหล่านี้ (เต็ม 10)</span>',go:()=>{},ok:()=>false,last:1}]}
 function trSpawn(list){
@@ -2691,7 +2785,7 @@ const trClear=()=>TR.n>0&&!E.some(e=>!e.dead);
 function trShow(){
  const el=$('trn'),S=TR.S,s=S[TR.i],n=S.length-1;el.hidden=false;
  el.className=s.last?'done':'';
- el.innerHTML=(s.last?'<small>ฝึกครบแล้ว</small>':'<small>ห้องฝึก · ขั้นที่ '+(TR.i+1)+' / '+n+'</small>')+'<h4>'+s.h+'</h4><p>'+s.d+'</p>'+
+ el.innerHTML=(s.last?'<small>ฝึกครบแล้ว</small>':'<small>ห้องฝึก · ขั้นที่ '+(TR.i+1)+' / '+n+'</small>')+'<h4>'+s.h+'</h4><p>'+(typeof s.d=='function'?s.d():s.d)+'</p>'+
   (s.last?'':'<div class="trp">'+S.slice(0,n).map((_,i)=>'<i class="'+(i<TR.i?'ok':i==TR.i?'now':'')+'"></i>').join('')+'</div><div class="trb"><u id="trbar"></u></div>')+
   '<div class="trr">'+(s.last?'<button class="btn pri" id="trgo">'+(TR.replay?'กลับหน้าหลัก':'เริ่มผจญภัย ▶')+'</button>':'<button class="btn" id="trskip">ข้ามการฝึก</button>')+'</div>';
  const sk=$('trskip');if(sk)sk.onclick=()=>{sfx('ui');trFinish()};
@@ -3547,7 +3641,45 @@ const FS={
   document.addEventListener('fullscreenchange',FS.sync);document.addEventListener('webkitfullscreenchange',FS.sync)}
 };
 FS.init();
+/* ---------- phone layout ----------
+   A phone (touch screen, short side at most 520 px) gets body.phone: smaller text and panels that scroll
+   instead of being cut off, touch buttons lifted away from the screen edge (home bar / browser bar), and
+   the touch buttons hidden while a menu, quiz, relic choice or dialogue is open so they never cover it.
+   Computers and tablets keep the normal layout. */
+const PHONE={
+ is:()=>{const s=Math.min(screen.width||innerWidth,screen.height||innerHeight);return s<=520&&((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||'ontouchstart' in window)},
+ bar:null,inp:null,
+ sync(){document.body.classList.toggle('phone',PHONE.is());
+  const ov=document.getElementById('ov'),cs=document.getElementById('cs'),ci=document.getElementById('cine');
+  const open=!!((ov&&ov.firstElementChild)||(typeof DLG!='undefined'&&DLG.on)||(cs&&!cs.hidden)||(ci&&!ci.hidden));
+  document.body.classList.toggle('uiopen',open)},
+ /* while typing on a phone the keyboard covers half the screen, so what is typed is shown in a bar
+    pinned to the top of the visible area */
+ place(){const b=PHONE.bar;if(!b)return;const vv=window.visualViewport;b.style.top=((vv?vv.offsetTop:0)+6)+'px';b.style.left=((vv?vv.offsetLeft:0)+6)+'px';b.style.width=((vv?vv.width:innerWidth)-12)+'px'},
+ show(el){
+  if(!document.body.classList.contains('phone'))return;PHONE.inp=el;
+  if(!PHONE.bar){const b=document.createElement('div');b.id='kbbar';b.innerHTML='<small></small><div><span></span><button type="button">เสร็จ</button></div>';
+   b.querySelector('button').addEventListener('pointerdown',e=>{e.preventDefault();if(PHONE.inp)PHONE.inp.blur()});document.body.appendChild(b);PHONE.bar=b}
+  const lab=(el.closest('label')||{}).textContent||el.getAttribute('placeholder')||el.getAttribute('aria-label')||'กำลังพิมพ์';
+  const box=el.parentElement;let t=lab;if(!el.closest('label')&&box){const pl=box.previousElementSibling;if(pl&&pl.textContent.length<40)t=pl.textContent}
+  PHONE.bar.querySelector('small').textContent=t.trim().slice(0,40);PHONE.upd();PHONE.bar.hidden=false;PHONE.place()},
+ upd(){if(!PHONE.bar||!PHONE.inp)return;const s=PHONE.bar.querySelector('span');const v=PHONE.inp.value;s.textContent=v||'…';s.classList.toggle('ph',!v)},
+ hide(){if(PHONE.bar)PHONE.bar.hidden=true;PHONE.inp=null}
+};
+/* only when the player tapped the field (an automatic focus does not open the iPhone keyboard) */
+let tapT=0;document.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')tapT=performance.now()},true);
+document.addEventListener('focusin',e=>{const t=e.target;if(performance.now()-tapT>900)return;if(t&&t.matches&&t.matches('#wrap input[type=text],#wrap input:not([type]),#wrap input[type=search],#wrap input[type=number],#wrap textarea'))PHONE.show(t)});
+document.addEventListener('focusout',e=>{if(e.target===PHONE.inp)setTimeout(()=>{if(document.activeElement!==PHONE.inp)PHONE.hide()},50)});
+document.addEventListener('input',e=>{if(e.target===PHONE.inp)PHONE.upd()});
+if(window.visualViewport){visualViewport.addEventListener('resize',PHONE.place);visualViewport.addEventListener('scroll',PHONE.place)}
+PHONE.sync();setInterval(PHONE.sync,120);addEventListener('resize',PHONE.sync);
 
+/* developer tools: ask for the password; a locked device just plays the normal game */
+function devStrip(){if(/dev/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function devGate(){
+ const back=()=>{devStrip();if(!modal)paused=false};
+ if(KAG.locked()){devStrip();return}
+ KAG.ask(()=>{document.body.classList.remove('nodev');showDev()},{title:'ยินดีต้อนรับ นักพัฒนา',sub:'โปรดใส่รหัสเพื่อโกงเกมของท่านได้อย่างสบายใจ',back})}
 /* ================= select-card preview ================= */
 function drawSelCards(){
  ov.querySelectorAll('canvas[data-ci]').forEach(c=>{

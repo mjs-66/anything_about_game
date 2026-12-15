@@ -57,3 +57,35 @@ const FS={
   document.addEventListener('fullscreenchange',FS.sync);document.addEventListener('webkitfullscreenchange',FS.sync)}
 };
 FS.init();
+/* ---------- phone layout ----------
+   A phone (touch screen, short side at most 520 px) gets body.phone: smaller text and panels that scroll
+   instead of being cut off, touch buttons lifted away from the screen edge (home bar / browser bar), and
+   the touch buttons hidden while a menu, quiz, relic choice or dialogue is open so they never cover it.
+   Computers and tablets keep the normal layout. */
+const PHONE={
+ is:()=>{const s=Math.min(screen.width||innerWidth,screen.height||innerHeight);return s<=520&&((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||'ontouchstart' in window)},
+ bar:null,inp:null,
+ sync(){document.body.classList.toggle('phone',PHONE.is());
+  const ov=document.getElementById('ov'),cs=document.getElementById('cs'),ci=document.getElementById('cine');
+  const open=!!((ov&&ov.firstElementChild)||(typeof DLG!='undefined'&&DLG.on)||(cs&&!cs.hidden)||(ci&&!ci.hidden));
+  document.body.classList.toggle('uiopen',open)},
+ /* while typing on a phone the keyboard covers half the screen, so what is typed is shown in a bar
+    pinned to the top of the visible area */
+ place(){const b=PHONE.bar;if(!b)return;const vv=window.visualViewport;b.style.top=((vv?vv.offsetTop:0)+6)+'px';b.style.left=((vv?vv.offsetLeft:0)+6)+'px';b.style.width=((vv?vv.width:innerWidth)-12)+'px'},
+ show(el){
+  if(!document.body.classList.contains('phone'))return;PHONE.inp=el;
+  if(!PHONE.bar){const b=document.createElement('div');b.id='kbbar';b.innerHTML='<small></small><div><span></span><button type="button">เสร็จ</button></div>';
+   b.querySelector('button').addEventListener('pointerdown',e=>{e.preventDefault();if(PHONE.inp)PHONE.inp.blur()});document.body.appendChild(b);PHONE.bar=b}
+  const lab=(el.closest('label')||{}).textContent||el.getAttribute('placeholder')||el.getAttribute('aria-label')||'กำลังพิมพ์';
+  const box=el.parentElement;let t=lab;if(!el.closest('label')&&box){const pl=box.previousElementSibling;if(pl&&pl.textContent.length<40)t=pl.textContent}
+  PHONE.bar.querySelector('small').textContent=t.trim().slice(0,40);PHONE.upd();PHONE.bar.hidden=false;PHONE.place()},
+ upd(){if(!PHONE.bar||!PHONE.inp)return;const s=PHONE.bar.querySelector('span');const v=PHONE.inp.value;s.textContent=v||'…';s.classList.toggle('ph',!v)},
+ hide(){if(PHONE.bar)PHONE.bar.hidden=true;PHONE.inp=null}
+};
+/* only when the player tapped the field (an automatic focus does not open the iPhone keyboard) */
+let tapT=0;document.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')tapT=performance.now()},true);
+document.addEventListener('focusin',e=>{const t=e.target;if(performance.now()-tapT>900)return;if(t&&t.matches&&t.matches('#wrap input[type=text],#wrap input:not([type]),#wrap input[type=search],#wrap input[type=number],#wrap textarea'))PHONE.show(t)});
+document.addEventListener('focusout',e=>{if(e.target===PHONE.inp)setTimeout(()=>{if(document.activeElement!==PHONE.inp)PHONE.hide()},50)});
+document.addEventListener('input',e=>{if(e.target===PHONE.inp)PHONE.upd()});
+if(window.visualViewport){visualViewport.addEventListener('resize',PHONE.place);visualViewport.addEventListener('scroll',PHONE.place)}
+PHONE.sync();setInterval(PHONE.sync,120);addEventListener('resize',PHONE.sync);

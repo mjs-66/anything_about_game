@@ -221,7 +221,7 @@ html = R(html, "g.fillRect(240,GY-4,44,4);g.globalAlpha=1;g.save();g.translate(2
 RT = open(os.path.join(S, 'sbb', 'rt.bundle.js'), encoding='utf-8').read()
 html = R(html, "<script>/*! pixelfx", "<script>/*! @supabase/realtime-js (MIT) https://github.com/supabase/realtime-js */\n" + RT + "</script>\n<script>/*! pixelfx")
 html = R(html, "/* ================= player name · score · scoreboard ================= */", open(os.path.join(S, 'sb.js'), encoding='utf-8').read() + "\n/* ================= player name · score · scoreboard ================= */")
-html = R(html, "function showDev(){\n const inRun", "function showDev(){\n if(!DEVOK())return;const inRun")
+html = R(html, "function showDev(){\n const inRun", "function showDev(){\n if(!DEVOK()){devGate();return}const inRun")
 html = R(html, "scoreInit();netInit();showTitle();", "if(!DEVOK())document.body.classList.add('nodev');scoreInit();netInit();showTitle();")
 html = R(html, "</style>", "body.nodev [data-go=dev]{display:none}\n</style>")
 # ---- v3.17: per-player profiles on shared devices ----
@@ -327,5 +327,21 @@ html = R(html, "/* ================= select-card preview ================= */", 
 html = R(html, '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">', '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Kernel Abyss">')
 html = R(html, "</style>", open(os.path.join(S, 'screen.css'), encoding='utf-8').read() + "</style>")
 html = R(html, "/* ================= select-card preview ================= */", open(os.path.join(S, 'screen.js'), encoding='utf-8').read() + "\n/* ================= select-card preview ================= */")
+# ---- v3.40: password gate for developer mode and the teacher page (guard.js) ----
+GJ = open(os.path.join(S, 'guard.js'), encoding='utf-8').read()
+html = R(html, "/* ================= player name · score · scoreboard ================= */", GJ + "\n/* ================= player name · score · scoreboard ================= */")
+html = R(html, "/* ================= select-card preview ================= */", """/* developer tools: ask for the password; a locked device just plays the normal game */
+function devStrip(){if(/dev/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function devGate(){
+ const back=()=>{devStrip();if(!modal)paused=false};
+ if(KAG.locked()){devStrip();return}
+ KAG.ask(()=>{document.body.classList.remove('nodev');showDev()},{title:'ยินดีต้อนรับ นักพัฒนา',sub:'โปรดใส่รหัสเพื่อโกงเกมของท่านได้อย่างสบายใจ',back})}
+/* ================= select-card preview ================= */""")
+# the teacher page gets the same guard between its markers
+TP = os.path.join(os.path.dirname(S), 'teacher.html')
+t = open(TP, encoding='utf-8').read()
+import re as _re
+t2 = _re.sub(r'<script id="kag-js">.*?</script>', lambda m: '<script id="kag-js">\n' + GJ + '</script>', t, flags=_re.S)
+if t2 != t: open(TP, 'w', encoding='utf-8').write(t2)
 open(out, 'w', encoding='utf-8').write(html)
 print('built', len(html))

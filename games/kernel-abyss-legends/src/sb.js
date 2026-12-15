@@ -4,7 +4,7 @@
    The publishable key is meant to live in the page; table policies allow only read + insert. */
 const SBC={url:'https://nhbesgmgrkjvgolkiuua.supabase.co',key:'sb_publishable_hj8x3dNxASE8oeYKegAsuQ_G39-fN4I'};
 const onClaude=()=>!!(window.claude&&window.claude.use);
-const DEVOK=()=>onClaude()||/dev/.test(location.hash);
+const DEVOK=()=>KAG.unlocked();/* developer tools need the password (guard.js) */
 async function sbRest(path,opt){
  opt=opt||{};const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
  try{
