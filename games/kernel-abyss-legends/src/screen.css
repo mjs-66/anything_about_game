@@ -1,0 +1,65 @@
+/* screen.js: no double-tap / pinch zoom on phones, and the full-screen button */
+#wrap,#wrap *{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#wrap{-webkit-user-select:none;user-select:none}
+#wrap input,#wrap textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#wrap canvas,#hud,#hud *,#sk,#sk *,#pad,#stk,#stk *{touch-action:none}
+#fsb{position:absolute;right:calc(var(--u)*5);top:calc(var(--u)*58);z-index:60;width:max(calc(var(--u)*17),40px);height:max(calc(var(--u)*13),32px);
+ display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:#fff;
+ border:calc(var(--u)*2.5) solid transparent;border-image:var(--f-plate) 16 fill stretch;background:none;filter:var(--hard);pointer-events:auto}
+#fsb[hidden]{display:none}
+#fsb svg{width:max(calc(var(--u)*7),16px);height:max(calc(var(--u)*7),16px)}
+#fsb:hover,#fsb:focus-visible{color:#ffd24a}
+#fstip{position:absolute;right:calc(var(--u)*5);top:calc(var(--u)*74);z-index:61;width:min(max(calc(var(--u)*150),300px),86%);padding:calc(var(--u)*5) calc(var(--u)*6);
+ background:rgba(8,11,26,.96);border:calc(var(--u)*1) solid #35e0ff;color:#fff;font:max(calc(var(--u)*5.2),14px)/1.5 var(--tx);box-shadow:0 0 calc(var(--u)*8) rgba(53,224,255,.35)}
+#fstip b{display:block;color:#ffd24a;font-size:1.1em;margin-bottom:calc(var(--u)*2)}
+#fstip ol{margin:0 0 calc(var(--u)*2);padding-left:1.3em}
+#fstip .ic{color:#35e0ff;font-weight:700}
+#fstip small{display:block;color:#9fb0d0;font-size:.85em;margin-bottom:calc(var(--u)*3)}
+#fstip .btn{display:block;margin-left:auto;font-size:.95em;padding:calc(var(--u)*1.5) calc(var(--u)*6)}
+/* ---------- phone layout (body.phone, set by screen.js) ---------- */
+body.touch.uiopen #sk,body.touch.uiopen #pad{visibility:hidden;pointer-events:none}
+body.phone #wrap{--fs:max(11px,calc(var(--u)*5.4))}
+body.phone #ov .pn{max-width:96%;max-height:calc(100% - 10px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ padding:calc(var(--u)*6) calc(var(--u)*8);font-size:max(11px,calc(var(--u)*5.6))}
+body.phone #ov .scr{padding:4px 0;box-sizing:border-box}
+body.phone #ov input,body.phone #ov select,body.phone #ov textarea{font-size:16px}
+body.phone #sk{bottom:calc(var(--u)*4 + max(env(safe-area-inset-bottom),14px));right:calc(var(--u)*4 + env(safe-area-inset-right))}
+body.phone #pad{bottom:calc(var(--u)*4 + max(env(safe-area-inset-bottom),14px));left:calc(var(--u)*4 + env(safe-area-inset-left))}
+body.phone .slot{width:max(calc(var(--u)*23),46px);height:max(calc(var(--u)*23),46px)}
+body.phone .slot.big{width:max(calc(var(--u)*31),62px);height:max(calc(var(--u)*31),62px)}
+#kbbar{position:fixed;z-index:9999;box-sizing:border-box;padding:6px 10px;background:#0b1124;border:2px solid #35e0ff;border-radius:6px;color:#fff;font:15px/1.3 var(--tx,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#kbbar[hidden]{display:none}
+#kbbar small{display:block;color:#9fe9ff;font-size:12px}
+#kbbar div{display:flex;align-items:center;gap:8px}
+#kbbar span{flex:1;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left}
+#kbbar span.ph{color:#55607e}
+#kbbar button{flex:none;font:700 15px var(--tx,sans-serif);color:#05060c;background:#ffd24a;border:0;border-radius:4px;padding:6px 14px}
+body.phone #ov .scr{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.phone #ov .scr>*{margin:auto}
+/* boss talk and the lesson after a boss stay at the bottom of the screen like on desktop, not centred */
+body.phone #ov .scr.dlgscr>*{margin:auto auto 0}
+body.phone #ov .scr.dlgscr{padding-bottom:calc(var(--u)*5 + env(safe-area-inset-bottom,0px))}
+body.phone .cc{font-size:.88em;padding:calc(var(--u)*4);gap:calc(var(--u)*1.6)}
+body.phone .cc canvas{width:calc(var(--u)*44);height:calc(var(--u)*42)}
+/* Netlify's free-plan "Powered by Netlify" badge (an iframe its edge injects into the page) covers the
+   bottom-right corner where the attack button is, so it is hidden */
+#nl-badge-frame,#nl-hud-frame{display:none!important;pointer-events:none!important}
+/* phone title: keep the left column on the left (the generic .scr>* auto margin centred it under the logo) and fit it into a short landscape screen */
+/* the player box and menu sit at the bottom-left, below the logo line, never in the middle of the screen */
+body.phone #ov .scr.title{justify-content:flex-end;align-items:flex-start;gap:calc(var(--u)*3);padding:calc(var(--u)*20) calc(var(--u)*18) calc(var(--u)*20)}
+body.phone #ov .scr.title>*{margin:0}
+body.phone .scr.title .mechip,body.phone .scr.title .menu{width:44%;max-width:calc(var(--u)*200)}
+body.phone .scr.title .mechip{padding:calc(var(--u)*2) calc(var(--u)*3.5);gap:calc(var(--u)*3);font-size:.85em}
+body.phone .scr.title .mechip small{display:none}
+body.phone .scr.title .mechip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.phone .scr.title .mechip .mest{display:none}
+body.phone .scr.title .menu{gap:calc(var(--u)*2.2)}
+body.phone .scr.title .menu .btn{min-height:0!important;padding-top:calc(var(--u)*2.4);padding-bottom:calc(var(--u)*2.4)}
+body.phone .scr.title .menu .btn:nth-child(1){font-size:calc(var(--fs)*1.15)}
+body.phone .scr.title .menu .btn:nth-child(2),body.phone .scr.title .menu .btn:nth-child(3){font-size:var(--fs)}
+body.phone .scr.title .menu .btn:nth-child(n+4){font-size:calc(var(--fs)*.85)}
+body.phone .scr.title .ctl{display:none}
+body.phone .scr.title .foot{bottom:calc(var(--u)*3);font-size:calc(var(--fs)*.7)}
+body.phone .scr.title .logo{left:50%;top:calc(var(--u)*5)}
+body.phone .scr.title .logo h1{font-size:calc(var(--u)*21)}
+body.phone .scr.title .logo .tagl{font-size:calc(var(--fs)*.8)}
